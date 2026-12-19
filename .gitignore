@@ -1,5 +1,7 @@
 node_modules/
-dist/
+dist/*
+!dist/promo-440x280.png
+!dist/store-screenshots/
 test/output/
 .DS_Store
 *.log

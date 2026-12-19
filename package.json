@@ -12,6 +12,7 @@
     "fixtures": "node test/generate_fixtures.mjs",
     "test:unit": "node test/verify_core.mjs",
     "test:e2e": "node test/e2e_extension.mjs",
+    "assets": "node scripts/generate_store_assets.mjs",
     "test": "npm run build && npm run audit && npm run test:unit && npm run test:e2e"
   },
   "dependencies": {

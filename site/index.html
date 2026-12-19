@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="RedactVault is a 100% local, zero-upload Chrome Extension (MV3) for permanent pixel-burn PDF redaction, offline Tesseract OCR, and PDF merging." />
+  <title>RedactVault — 100% Local PDF Redaction, Offline OCR &amp; Merge</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #F1F5F9;
+      --surface: #FFFFFF;
+      --subtle: #F8FAFC;
+      --ink: #0F172A;
+      --muted: #475569;
+      --subtle-ink: #64748B;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --primary: #1E3A5F;
+      --primary-hover: #152C4A;
+      --primary-ink: #FFFFFF;
+      --green-bg: #D1FAE5;
+      --green-border: #10B981;
+      --green-ink: #065F46;
+      --amber-bg: #FEF3C7;
+      --amber-border: #F59E0B;
+      --amber-ink: #92400E;
+      --gold-bg: #FEF9C3;
+      --gold-border: #CA8A04;
+      --gold-ink: #854D0E;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0B1120;
+        --surface: #111827;
+        --subtle: #0F172A;
+        --ink: #F1F5F9;
+        --muted: #CBD5E1;
+        --subtle-ink: #94A3B8;
+        --border: #1E293B;
+        --border-strong: #334155;
+        --primary: #3B82F6;
+        --primary-hover: #2563EB;
+        --primary-ink: #FFFFFF;
+        --green-bg: rgba(16, 185, 129, 0.16);
+        --green-border: #059669;
+        --green-ink: #6EE7B7;
+        --amber-bg: rgba(245, 158, 11, 0.16);
+        --amber-border: #D97706;
+        --amber-ink: #FCD34D;
+        --gold-bg: rgba(234, 179, 8, 0.18);
+        --gold-border: #CA8A04;
+        --gold-ink: #FDE047;
+        --shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+      }
+    }
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+    a {
+      color: var(--primary);
+    }
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+    /* Header */
+    header {
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 0;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      text-decoration: none;
+      color: var(--ink);
+    }
+    .brand-name {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--subtle-ink);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--muted);
+    }
+    .nav-links a:hover {
+      color: var(--ink);
+    }
+    /* Hero */
+    .hero {
+      padding: 58px 0 42px;
+      text-align: center;
+    }
+    .pill-safe {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--green-bg);
+      border: 1px solid var(--green-border);
+      color: var(--green-ink);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10B981;
+    }
+    h1 {
+      margin: 20px auto 14px;
+      max-width: 760px;
+      font-size: clamp(30px, 5vw, 44px);
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+    }
+    .hero-sub {
+      margin: 0 auto 28px;
+      max-width: 650px;
+      font-size: 17px;
+      color: var(--muted);
+    }
+    .cta-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 22px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      text-decoration: none;
+      border: 1px solid transparent;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-ink);
+      box-shadow: var(--shadow);
+    }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+    .btn-secondary:hover {
+      background: var(--subtle);
+    }
+    .hero-meta {
+      margin-top: 18px;
+      font-size: 13px;
+      color: var(--subtle-ink);
+    }
+    /* Guarantees */
+    .section {
+      padding: 36px 0;
+    }
+    .section-title {
+      text-align: center;
+      font-size: 24px;
+      letter-spacing: -0.02em;
+      margin: 0 0 8px;
+    }
+    .section-sub {
+      text-align: center;
+      color: var(--muted);
+      margin: 0 0 26px;
+      font-size: 15px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+    @media (max-width: 720px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .badge-amber {
+      background: var(--amber-bg);
+      color: var(--amber-ink);
+      border: 1px solid var(--amber-border);
+    }
+    .badge-green {
+      background: var(--green-bg);
+      color: var(--green-ink);
+      border: 1px solid var(--green-border);
+    }
+    .badge-gold {
+      background: var(--gold-bg);
+      color: var(--gold-ink);
+      border: 1px solid var(--gold-border);
+    }
+    /* Pricing */
+    .pricing-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .pricing-card.pro {
+      border: 2px solid var(--gold-border);
+      box-shadow: var(--shadow);
+    }
+    .tier-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .tier-name {
+      font-size: 18px;
+      font-weight: 800;
+    }
+    .price {
+      font-size: 36px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin: 4px 0 6px;
+    }
+    .price span {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--subtle-ink);
+    }
+    .feature-list {
+      margin: 14px 0 22px;
+      padding-left: 20px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .feature-list li {
+      margin-bottom: 7px;
+    }
+    .disclaimer {
+      margin-top: 20px;
+      padding: 14px 18px;
+      border-radius: 10px;
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      color: var(--amber-ink);
+      font-size: 13px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      background: rgba(148, 163, 184, 0.2);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    footer {
+      margin-top: 48px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 26px 0;
+      font-size: 13px;
+      color: var(--subtle-ink);
+    }
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .footer-links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="./index.html">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="34" height="34" aria-hidden="true">
+          <defs>
+            <linearGradient id="rv-bg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#1E3A5F"/>
+              <stop offset="100%" stop-color="#0F1E34"/>
+            </linearGradient>
+          </defs>
+          <rect x="4" y="4" width="120" height="120" rx="26" fill="url(#rv-bg)"/>
+          <path d="M64 18 L100 28 C100 62 96 86 64 108 C32 86 28 62 28 28 Z" fill="#F4F7FA" stroke="#B4C6DC" stroke-width="2"/>
+          <rect x="41" y="40" width="34" height="7" rx="3.5" fill="#475569"/>
+          <rect x="35" y="57" width="58" height="16" rx="3" fill="#0B1120"/>
+          <rect x="75" y="61.5" width="12" height="7" rx="1.5" fill="#D99E2E"/>
+          <rect x="41" y="81" width="24" height="7" rx="3.5" fill="#64748B"/>
+          <circle cx="80" cy="84.5" r="6.5" fill="#059669"/>
+        </svg>
+        <div>
+          <div class="brand-name">RedactVault</div>
+          <div class="brand-sub">by CM Tools</div>
+        </div>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#security">Security</a>
+        <a href="#pricing">Pricing</a>
+        <a href="./privacy-policy.html">Privacy Policy</a>
+        <a href="mailto:chungming619@gmail.com">Support</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="pill-safe"><span class="dot"></span> 100% Local · Zero Upload · Manifest V3</div>
+        <h1>Permanent Pixel-Burn PDF Redaction Inside Your Browser</h1>
+        <p class="hero-sub">
+          Redact sensitive PDFs and scanned documents, run bundled offline Tesseract OCR, and merge or reorder pages —
+          without ever uploading a single byte to any server.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://buy.polar.sh/polar_cl_lIBSr0e6HHHTtzcQ6pGY1AvFJ4RJ6MJOkhGN12Q1exH" target="_blank" rel="noopener noreferrer">
+            Unlock RedactVault Pro — $39 One-Time
+          </a>
+          <a class="btn btn-secondary" href="./privacy-policy.html">Read Privacy Policy</a>
+        </div>
+        <p class="hero-meta">
+          Minimal permissions: <code>offscreen</code> &amp; <code>storage</code> only · No <code>&lt;all_urls&gt;</code> · No <code>tabs</code> · No tracking · No subscriptions
+        </p>
+      </div>
+    </section>
+
+    <section id="security" class="section">
+      <div class="container">
+        <h2 class="section-title">Engineered for Legal, HR &amp; Privacy-Critical Files</h2>
+        <p class="section-sub">Every processing stage runs strictly in local browser memory with zero remote scripts or CDNs.</p>
+        <div class="grid-2">
+          <article class="card">
+            <h3>True Destructive "Pixel-Burn"</h3>
+            <p>
+              Standard PDF viewers only draw rectangles on top of selectable text. RedactVault rasterizes affected pages
+              at 150–300 DPI, permanently burns redaction boxes into the pixels, rebuilds a clean image-only page via
+              <code>pdf-lib</code>, and strips Author, Title, Subject, Keywords, Creator, Producer, dates, and XMP streams.
+            </p>
+          </article>
+          <article class="card">
+            <h3>Human Review + Verify Check <span class="badge badge-green">Verified</span></h3>
+            <p>
+              Automated local PII matches stay in an amber review queue until explicitly approved or dismissed. After
+              export, RedactVault automatically re-parses the output bytes with <code>pdf.js</code> to confirm 0 extractable
+              characters on redacted pages, 0 leaked strings, and a SHA-256 fingerprint.
+            </p>
+          </article>
+          <article class="card">
+            <h3>100% Offline Local OCR</h3>
+            <p>
+              Tesseract.js WebAssembly cores and English trained data (<code>eng.traineddata.gz</code>) are bundled
+              inside the extension package. OCR runs sequentially inside a Manifest V3 Offscreen Document with streaming
+              canvas disposal for large 50+ page scans — zero CDN fetches anywhere.
+            </p>
+          </article>
+          <article class="card">
+            <h3>Air-Gapped MV3 Architecture</h3>
+            <p>
+              Strict Content Security Policy (<code>script-src 'self' 'wasm-unsafe-eval'; object-src 'self'</code>),
+              zero external fonts, zero analytics SDKs, and zero backend storage. The Free tier makes zero network
+              requests; Pro only contacts <code>api.polar.sh</code> when validating a license key.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing" class="section">
+      <div class="container">
+        <h2 class="section-title">Simple, Transparent Pricing</h2>
+        <p class="section-sub">Start free with no account required, or unlock Pro forever with a single one-time payment.</p>
+        <div class="grid-2">
+          <div class="card pricing-card">
+            <div>
+              <div class="tier-head">
+                <span class="tier-name">Free Tier</span>
+                <span class="badge badge-amber">No Account</span>
+              </div>
+              <div class="price">$0 <span>forever</span></div>
+              <ul class="feature-list">
+                <li>Redact &amp; export up to <strong>3 pages per PDF</strong></li>
+                <li>Single-file processing (no watermark)</li>
+                <li>Manual pixel-burn redaction rectangles</li>
+                <li>Basic local PII scan (Email &amp; Phone regex)</li>
+                <li>150–200 DPI rasterization + metadata scrubbing</li>
+                <li>Post-export "Verify Redaction" self-check</li>
+              </ul>
+            </div>
+            <a class="btn btn-secondary" href="#security">Included on Install</a>
+          </div>
+
+          <div class="card pricing-card pro">
+            <div>
+              <div class="tier-head">
+                <span class="tier-name">RedactVault Pro</span>
+                <span class="badge badge-gold">Lifetime Unlock</span>
+              </div>
+              <div class="price">$39 <span>one-time</span></div>
+              <ul class="feature-list">
+                <li><strong>Unlimited pages</strong> per PDF</li>
+                <li><strong>Multi-PDF merge</strong> &amp; batch page reordering</li>
+                <li><strong>Full PII rule pack</strong> (Luhn Credit Cards, US SSN, Mod-97 IBAN, National IDs, IPv4)</li>
+                <li><strong>Custom keywords, custom regex &amp; saved profiles</strong></li>
+                <li><strong>100% offline local OCR</strong> (bundled Tesseract WASM)</li>
+                <li>Archival raster export <strong>up to 300 DPI</strong></li>
+              </ul>
+            </div>
+            <a class="btn btn-primary" href="https://buy.polar.sh/polar_cl_lIBSr0e6HHHTtzcQ6pGY1AvFJ4RJ6MJOkhGN12Q1exH" target="_blank" rel="noopener noreferrer">
+              Buy Pro License via Polar.sh ↗
+            </a>
+          </div>
+        </div>
+
+        <div class="disclaimer">
+          <strong>Compliance Notice:</strong> Automated PII scanning uses deterministic pattern matching and may miss
+          sensitive values or flag benign text. Always review every candidate and visually inspect exported documents before sharing.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>© 2026 <strong>CM Tools (Chung Ming Chan)</strong> · RedactVault</div>
+      <div class="footer-links">
+        <a href="./privacy-policy.html">Privacy Policy</a>
+        <a href="https://buy.polar.sh/polar_cl_lIBSr0e6HHHTtzcQ6pGY1AvFJ4RJ6MJOkhGN12Q1exH" target="_blank" rel="noopener noreferrer">Pro Checkout (Polar.sh)</a>
+        <a href="mailto:chungming619@gmail.com">chungming619@gmail.com</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,8 +1,4 @@
-# Chrome Web Store Listing Draft — RedactVault
-
-> **Action required before upload:** Replace `[YOUR LEGAL NAME / COMPANY NAME]`, `[YOUR SUPPORT EMAIL]`, `[YOUR WEBSITE / PRIVACY URL]`, and `[YOUR POLAR.SH CHECKOUT URL]` with your real publisher details.
-
----
+# Chrome Web Store Listing — RedactVault
 
 ## Store Title (<= 45 chars)
 `RedactVault — Local PDF Redactor & OCR` *(38 chars)*
@@ -11,7 +7,7 @@
 `100% local, zero-upload PDF redaction (pixel-burn), offline OCR, and PDF merge workbench. Your files never leave your browser.` *(126 chars)*
 
 ## Category
-`Productivity` → `Tools` (or `Workflow & Planning`)
+`Productivity` → `Tools`
 
 ## Single-Purpose Statement
 RedactVault provides a single, self-contained local workbench tab for permanently redacting, running offline OCR on, reordering, and merging user-selected local PDF and image files entirely within the browser with zero file uploads.
@@ -19,6 +15,12 @@ RedactVault provides a single, self-contained local workbench tab for permanentl
 ---
 
 ## Full Store Description
+
+**PRICING & FEATURE DISCLOSURE (UPFRONT BEFORE INSTALL):**
+- **Free Tier ($0 — no account, no watermark):** Redact & export up to **3 pages per PDF**, single-file processing, manual pixel-burn redaction boxes, basic local PII scan (**email & phone regex**), 150–200 DPI export, metadata stripping, and built-in post-export verification.
+- **RedactVault Pro ($39 One-Time Lifetime Unlock — no subscription):** **Unlimited pages**, **multi-PDF merge**, **full PII rule pack** (Luhn credit cards, US SSN, Mod-97 IBAN, National IDs, IPv4), **custom keywords & regex + saved profiles**, **100% offline local OCR**, and export **up to 300 DPI**. Checkout: https://buy.polar.sh/polar_cl_lIBSr0e6HHHTtzcQ6pGY1AvFJ4RJ6MJOkhGN12Q1exH
+
+---
 
 **RedactVault is a 100% client-side, air-gapped PDF redaction, offline OCR, and merge workbench built for legal, HR, compliance, finance, and privacy-sensitive workflows.**
 
@@ -48,32 +50,33 @@ Drawing a black rectangle over PDF text in a standard viewer does **not** actual
 
 ---
 
-### Transparent Pricing & Feature Tiers (Pre-Install Disclosure)
+### Free vs Pro One-Time Lifetime Unlock
 
 **Free Tier ($0 — No account, no credit card, no watermark):**
-- Redact & export up to **3 pages per PDF**
+- Up to **3 pages per PDF**
 - Single-file processing
 - Manual pixel-burn redaction boxes
-- Basic local PII scan (**Email & Phone**)
+- Basic local PII scan (**Email & Phone regex**)
 - 150–200 DPI rasterization + automatic metadata stripping
 - Post-export "Verify Redaction" self-check
 
-**RedactVault Pro ($39 One-Time License — No subscription):**
+**RedactVault Pro ($39 One-Time Lifetime Unlock — No subscription):**
 - **Unlimited pages** per PDF
 - **Multi-PDF merge** & batch queue
 - **Full PII rule pack** (Luhn Credit Cards, US SSN, Mod-97 IBAN, National IDs, IPv4)
 - **Custom keywords, custom regex & saved redaction profiles**
-- **100% local Tesseract.js OCR** (offscreen WASM)
+- **100% offline local Tesseract.js OCR** (offscreen WASM)
 - **Archival export up to 300 DPI**
 
-Licenses are fulfilled via **Polar.sh** (`[YOUR POLAR.SH CHECKOUT URL]`) and verified directly against Polar's public Customer Portal API (`api.polar.sh`) with a 30-day offline grace period.
+Licenses are fulfilled via **Polar.sh** (`https://buy.polar.sh/polar_cl_lIBSr0e6HHHTtzcQ6pGY1AvFJ4RJ6MJOkhGN12Q1exH`) and verified directly against Polar's public Customer Portal API (`api.polar.sh`) with a 30-day offline grace period.
 
 ---
 
-### Seller & Support Information
-- **Seller / Publisher:** `[YOUR LEGAL NAME / COMPANY NAME]`
-- **Support Email:** `[YOUR SUPPORT EMAIL]`
-- **Privacy Policy:** `[YOUR WEBSITE / PRIVACY URL]` (standalone `privacy-policy.html` included in repository)
+### Publisher & Support Information
+- **Seller / Publisher:** CM Tools (Chung Ming Chan)
+- **Support / Privacy Email:** `chungming619@gmail.com`
+- **Pro Checkout URL:** `https://buy.polar.sh/polar_cl_lIBSr0e6HHHTtzcQ6pGY1AvFJ4RJ6MJOkhGN12Q1exH`
+- **Privacy Policy:** Deploy `site/privacy-policy.html` to Vercel and enter the live HTTPS URL in the Chrome Web Store Developer Dashboard.
 
 ---
 
@@ -88,3 +91,11 @@ Licenses are fulfilled via **Polar.sh** (`[YOUR POLAR.SH CHECKOUT URL]`) and ver
 - Remote code: **No** — all JavaScript, WebAssembly, and OCR model files are packaged locally inside the extension.
 - Data collection: **None** (zero document bytes, browsing data, or telemetry collected; only optional user-initiated license key validation hits `api.polar.sh`).
 - Certify limited use & zero sale/transfer of user data.
+
+## Ready-to-Upload Store Visual Assets
+- Small Promo Tile (`440×280`, RGB PNG no alpha): `dist/promo-440x280.png`
+- Screenshots (`1280×800`, RGB PNG no alpha): `dist/store-screenshots/`
+  1. `01-workbench-light.png`
+  2. `02-pii-scan-human-review.png`
+  3. `03-pixel-burn-verified.png`
+  4. `04-local-ocr-dark-mode.png`

@@ -2,7 +2,8 @@
 
 **Effective Date:** December 19, 2026  
 **Product:** RedactVault — Local PDF Redactor & OCR (Chrome Extension, Manifest V3)  
-**Seller / Developer:** `[YOUR LEGAL NAME / COMPANY NAME]` (`[YOUR SUPPORT EMAIL]`)
+**Seller / Developer:** CM Tools (Chung Ming Chan)  
+**Support & Privacy Email:** `chungming619@gmail.com`
 
 ---
 
@@ -38,7 +39,7 @@ Uninstalling the extension or clearing extension storage removes all locally sto
 
 If you use the Free tier, RedactVault makes **zero** network requests.
 
-If you choose to purchase and activate **RedactVault Pro**, clicking **Activate**, **Re-validate**, or **Deactivate Key** sends a direct HTTPS POST request to Polar.sh's public Customer Portal License Key API:
+If you choose to purchase and activate **RedactVault Pro** (`https://buy.polar.sh/polar_cl_lIBSr0e6HHHTtzcQ6pGY1AvFJ4RJ6MJOkhGN12Q1exH`), clicking **Activate**, **Re-validate**, or **Deactivate Key** sends a direct HTTPS POST request to Polar.sh's public Customer Portal License Key API:
 
 - Endpoint: `https://api.polar.sh/v1/customer-portal/license-keys/validate` (and `/activate` or `/deactivate` if device activations are enabled)
 - Payload sent: your license key, the RedactVault organization UUID, an optional generic label (`"RedactVault Chrome Extension"`), and (when applicable) an activation ID
@@ -62,5 +63,5 @@ Automated local PII scanning uses deterministic pattern matching (regex and chec
 ## 6. Contact
 
 For privacy questions or data inquiries, contact:  
-`[YOUR LEGAL NAME / COMPANY NAME]`  
-Email: `[YOUR SUPPORT EMAIL]`
+**CM Tools (Chung Ming Chan)**  
+Email: `chungming619@gmail.com`

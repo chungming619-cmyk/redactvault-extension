@@ -10,10 +10,8 @@
 
 export const POLAR_CONFIG = {
   API_BASE: 'https://api.polar.sh/v1/customer-portal/license-keys',
-  // Replace with your Polar.sh Organization UUID before publishing to the Chrome Web Store.
-  POLAR_ORG_ID: '00000000-0000-4000-8000-000000000000',
-  // Replace with your live Polar.sh Checkout URL before publishing.
-  CHECKOUT_URL: 'https://polar.sh/redactvault',
+  POLAR_ORG_ID: 'b017a420-5c26-4010-83b0-9489470b47a8',
+  CHECKOUT_URL: 'https://buy.polar.sh/polar_cl_lIBSr0e6HHHTtzcQ6pGY1AvFJ4RJ6MJOkhGN12Q1exH',
   PRICE_DISPLAY: '$39 one-time',
   OFFLINE_GRACE_DAYS: 30,
   STORAGE_KEY: 'redactvault_license_v1',
@@ -71,10 +69,6 @@ async function storageRemove(key) {
     return;
   }
   memoryFallback.delete(key);
-}
-
-function isPlaceholderOrgId() {
-  return !POLAR_CONFIG.POLAR_ORG_ID || POLAR_CONFIG.POLAR_ORG_ID === '00000000-0000-4000-8000-000000000000';
 }
 
 function isExpiredIso(expiresAt) {
@@ -218,12 +212,6 @@ export async function unlockWithLicenseKey(key, fetchImpl = fetch) {
   }
 
   if (!validation.ok) {
-    if (isPlaceholderOrgId()) {
-      return {
-        ok: false,
-        error: `${validation.error} (Note: POLAR_ORG_ID in src/core/licensing.js is still set to the placeholder UUID.)`,
-      };
-    }
     return validation;
   }
 

@@ -198,7 +198,7 @@ async function main() {
             id: 'lic-e2e-1',
             status: 'granted',
             display_key: 'RV-E2E-••••-PRO1',
-            organization_id: '00000000-0000-4000-8000-000000000000',
+            organization_id: 'b017a420-5c26-4010-83b0-9489470b47a8',
             limit_activations: 3,
             expires_at: null,
             activation: null,
@@ -235,8 +235,8 @@ async function main() {
     await page.waitForSelector('#btn-add-files');
     console.log('  PASS: Workbench loaded cleanly in Chrome MV3');
 
-    // Capture screenshot of empty light UI
-    await page.setViewportSize({ width: 1400, height: 900 });
+    // Capture screenshot of empty light UI at native CWS 1280x800
+    await page.setViewportSize({ width: 1280, height: 800 });
     await page.screenshot({ path: path.join(OUT_DIR, '01-workbench-empty-light.png') });
 
     // --- Scenario 1: Free Tier 3-page limit modal ---
@@ -265,7 +265,8 @@ async function main() {
     await page.setInputFiles('#file-input', path.join(FIXTURES, 'synthetic-pii-contract.pdf'));
     await waitForPredicate(page, () => document.getElementById('page-count-badge').textContent === '2');
     await page.waitForSelector('#pdf-canvas');
-    // Wait for canvas to finish painting
+    // Fit page cleanly into 1280x800 viewport and wait for canvas paint
+    await page.click('#btn-fit-width');
     await page.waitForTimeout(300);
 
     await page.click('[data-tab="scan"]');
@@ -335,6 +336,8 @@ async function main() {
     await page.click('#btn-license-activate');
     await waitForPredicate(page, () => document.getElementById('btn-tier').textContent.includes('Pro Active'));
     assert.equal(polarCalls.length, 2, 'Expected Polar validate + activate calls');
+    assert.equal(polarCalls[0].body.organization_id, 'b017a420-5c26-4010-83b0-9489470b47a8');
+    assert.equal(polarCalls[1].body.organization_id, 'b017a420-5c26-4010-83b0-9489470b47a8');
     console.log('  PASS: Pro license unlocked via Polar.sh Customer Portal API (/validate + /activate)');
 
     await page.click('#btn-clear-all');
@@ -405,6 +408,8 @@ async function main() {
     console.log(`  PASS: Local MV3 Offscreen OCR extracted text (${ocrText.replace(/\n+/g, ' | ').slice(0, 95)}…)`);
 
     // Dark theme screenshot with OCR panel populated
+    await page.click('#btn-fit-width');
+    await page.waitForTimeout(250);
     await page.click('#btn-theme');
     await page.screenshot({ path: path.join(OUT_DIR, '04-dark-local-ocr.png') });
 

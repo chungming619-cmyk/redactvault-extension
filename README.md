@@ -81,6 +81,9 @@ npm run test:unit
 # Run real Chrome MV3 E2E tests (requires google-chrome / chromium)
 npm run test:e2e
 
+# Generate Chrome Web Store promo tile (440x280 RGB) & screenshots (1280x800 RGB)
+npm run assets
+
 # Full pipeline (build + audit + unit + e2e)
 npm test
 ```
@@ -96,14 +99,22 @@ npm test
 
 ## Polar.sh Production Configuration
 
-Before publishing to the Chrome Web Store, edit [src/core/licensing.js](src/core/licensing.js) and replace:
+Live Polar.sh public configuration is wired into [src/core/licensing.js](src/core/licensing.js) and [src/workbench.html](src/workbench.html):
 
-- `POLAR_CONFIG.POLAR_ORG_ID` — replace `00000000-0000-4000-8000-000000000000` with your Polar.sh Organization UUID.
-- `POLAR_CONFIG.CHECKOUT_URL` — replace `https://polar.sh/redactvault` with your live Polar.sh checkout link.
+- `POLAR_CONFIG.POLAR_ORG_ID`: `b017a420-5c26-4010-83b0-9489470b47a8`
+- `POLAR_CONFIG.CHECKOUT_URL`: `https://buy.polar.sh/polar_cl_lIBSr0e6HHHTtzcQ6pGY1AvFJ4RJ6MJOkhGN12Q1exH`
+- Publisher: `CM Tools (Chung Ming Chan)` · Support: `chungming619@gmail.com`
 
-Also update the checkout anchor in `src/workbench.html` (`#link-polar-checkout`) if you want the static fallback attribute to match.
+No Polar access tokens or secret keys are stored inside the extension — Polar's `/v1/customer-portal/license-keys/*` endpoints are designed specifically for public client apps.
 
-No Polar access tokens or secret keys are needed inside the extension — Polar's `/v1/customer-portal/license-keys/*` endpoints are designed specifically for public client apps.
+---
+
+## Standalone Static Site (`site/` for Vercel)
+
+Deploy the zero-dependency `site/` folder directly to Vercel (set Framework Preset to **Other** and Root Directory to `site`):
+
+- `site/index.html` — Product landing page (Free vs Pro comparison, Polar.sh checkout CTA, zero external CDNs/fonts)
+- `site/privacy-policy.html` — Standalone Privacy Policy page ready for Chrome Web Store Developer Dashboard
 
 ---
 
@@ -134,9 +145,8 @@ For local development/QA testing without a live Polar license key:
 
 ## Pre-Upload Chrome Web Store Checklist
 
-1. Set live `POLAR_ORG_ID` and `CHECKOUT_URL` in `src/core/licensing.js` (and `src/workbench.html`).
-2. Host `privacy-policy.html` on Vercel, Netlify, or GitHub Pages and enter the public URL in the Chrome Web Store Developer Dashboard.
-3. Fill in seller name, support email, and privacy URL in `CWS_LISTING.md`.
-4. Capture 1280×800 screenshots (Workbench overview, Amber PII Review Queue, Local OCR, Green Verified Export badge) and a 440×280 promo tile.
-5. Run `npm test` to confirm clean build, audit pass, unit tests, and E2E pass.
-6. Upload `dist/redactvault-mv3.zip` to the Chrome Web Store Developer Dashboard.
+1. Deploy `site/` to Vercel and enter the live HTTPS `privacy-policy.html` URL in the Chrome Web Store Developer Dashboard.
+2. Copy listing text and permission justifications from `CWS_LISTING.md` (already populated with `CM Tools (Chung Ming Chan)`, `chungming619@gmail.com`, and live Polar.sh checkout URL).
+3. Upload `dist/promo-440x280.png` and the 4 `1280×800` RGB PNG screenshots from `dist/store-screenshots/`.
+4. Run `npm test` to confirm clean build, audit pass, unit tests, and E2E pass.
+5. Upload `dist/redactvault-mv3.zip` to the Chrome Web Store Developer Dashboard.

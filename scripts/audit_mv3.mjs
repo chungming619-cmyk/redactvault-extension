@@ -8,7 +8,7 @@ const isDevCheck = process.env.REDACTVAULT_DEV === '1';
 
 const ALLOWED_URL_PATTERNS = [
   /^https:\/\/api\.polar\.sh\/v1\/customer-portal\/license-keys/,
-  /^https:\/\/polar\.sh\/redactvault/,
+  /^https:\/\/buy\.polar\.sh\/polar_cl_lIBSr0e6HHHTtzcQ6pGY1AvFJ4RJ6MJOkhGN12Q1exH$/,
   /^https:\/\/github\.com\//,
   /^https?:\/\/www\.w3\.org\//,
   /^https?:\/\/www\.xfa\.org\//,
@@ -130,6 +130,10 @@ function audit() {
 
     const rel = path.relative(EXT_DIR, filePath);
     const content = fs.readFileSync(filePath, 'utf8');
+
+    if (content.includes('00000000-0000-4000-8000-000000000000') || content.includes('https://polar.sh/redactvault')) {
+      errors.push(`[PLACEHOLDER_LEAK] ${rel}: contains placeholder Polar org ID or checkout URL`);
+    }
 
     // External URL check
     const urlMatches = content.match(/https?:\/\/[^\s"'`\\)>,;]+/g) || [];
