@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RedactVault — Local PDF Redaction, OCR &amp; Merge Workbench</title>
+  <link rel="stylesheet" href="workbench.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand">
+          <img src="icons/icon48.png" alt="RedactVault" class="brand-icon" width="28" height="28" />
+          <div class="brand-text">
+            <span class="brand-name">RedactVault</span>
+            <span class="brand-sub">Local PDF Workbench</span>
+          </div>
+        </div>
+        <button id="btn-airgap" class="pill pill-safe" type="button" title="Inspect zero-upload architecture and permissions">
+          <span class="dot dot-green"></span>
+          100% Local · Zero Upload
+        </button>
+      </div>
+
+      <div class="topbar-center">
+        <button id="btn-add-files" class="btn btn-secondary" type="button">
+          + Add PDF / Image
+        </button>
+        <input id="file-input" type="file" accept=".pdf,application/pdf,.png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" multiple hidden />
+        <button id="btn-clear-all" class="btn btn-ghost" type="button" disabled title="Clear all loaded documents">
+          Clear
+        </button>
+        <div id="doc-summary" class="doc-summary" aria-live="polite">No files loaded</div>
+      </div>
+
+      <div class="topbar-right">
+        <button id="btn-tier" class="pill pill-tier" type="button">
+          Free Tier
+        </button>
+        <button id="btn-theme" class="btn btn-icon" type="button" title="Toggle light/dark theme" aria-label="Toggle theme">
+          <span id="theme-icon" aria-hidden="true">☾</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main 3-Pane Workspace -->
+    <main class="workspace">
+      <!-- Left Thumbnail Rail -->
+      <aside class="rail" aria-label="Document pages">
+        <div class="rail-header">
+          <span class="panel-title">Pages</span>
+          <span id="page-count-badge" class="count-chip">0</span>
+        </div>
+        <div id="thumbnail-list" class="thumbnail-list">
+          <div class="rail-empty">
+            Drop PDFs or images anywhere to inspect, reorder, rotate, merge, and redact pages.
+          </div>
+        </div>
+        <div class="rail-footer">
+          <button id="btn-merge-more" class="btn btn-secondary btn-block btn-sm" type="button">
+            + Append / Merge File
+          </button>
+        </div>
+      </aside>
+
+      <!-- Center Viewer & Drop Zone -->
+      <section class="viewer-pane" aria-label="Page viewer">
+        <!-- Viewer Toolbar -->
+        <div class="viewer-toolbar">
+          <div class="tool-group" role="group" aria-label="Redaction tool mode">
+            <button id="tool-draw" class="btn btn-tool active" type="button" title="Draw new redaction box (drag on page)">
+              ■ Draw Redact
+            </button>
+            <button id="tool-select" class="btn btn-tool" type="button" title="Select, move, or resize existing boxes">
+              ↖ Select / Edit
+            </button>
+          </div>
+
+          <div class="tool-divider"></div>
+
+          <div class="tool-group" role="group" aria-label="History and actions">
+            <button id="btn-undo" class="btn btn-tool" type="button" disabled title="Undo (Ctrl+Z)">Undo</button>
+            <button id="btn-redo" class="btn btn-tool" type="button" disabled title="Redo (Ctrl+Shift+Z)">Redo</button>
+            <button id="btn-delete-box" class="btn btn-tool btn-danger-subtle" type="button" disabled title="Delete selected redaction box (Delete)">Delete Box</button>
+          </div>
+
+          <div class="tool-divider"></div>
+
+          <div class="tool-group" role="group" aria-label="Preview and style">
+            <button id="btn-preview-mode" class="btn btn-tool" type="button" title="Toggle solid pixel-burn preview vs translucent inspection">
+              Preview: Burned
+            </button>
+            <select id="burn-color" class="select-compact" aria-label="Redaction fill color" title="Redaction fill color">
+              <option value="#000000">Black</option>
+              <option value="#111827">Slate</option>
+              <option value="#FFFFFF">White</option>
+            </select>
+            <input id="burn-label" class="input-compact" type="text" maxlength="24" placeholder="Label (opt.)" aria-label="Optional burned stamp label" />
+          </div>
+
+          <div class="tool-spacer"></div>
+
+          <div class="tool-group" role="group" aria-label="Zoom">
+            <button id="btn-zoom-out" class="btn btn-tool" type="button" title="Zoom out">−</button>
+            <span id="zoom-label" class="zoom-label">100%</span>
+            <button id="btn-zoom-in" class="btn btn-tool" type="button" title="Zoom in">+</button>
+            <button id="btn-fit-width" class="btn btn-tool" type="button" title="Fit page width">Fit</button>
+          </div>
+        </div>
+
+        <!-- Viewport -->
+        <div id="viewer-scroll" class="viewer-scroll">
+          <!-- Empty State Dropzone -->
+          <div id="dropzone-empty" class="dropzone-empty">
+            <div class="dropzone-card">
+              <div class="dropzone-mark">RV</div>
+              <h1>Drop PDFs or Images to Redact Locally</h1>
+              <p>
+                Every page is parsed, scanned, OCR’d, and pixel-burned inside your browser memory.
+                Nothing is ever uploaded to any server.
+              </p>
+              <div class="dropzone-actions">
+                <button id="btn-drop-browse" class="btn btn-primary btn-lg" type="button">Select Local Files</button>
+              </div>
+              <div class="dropzone-meta">
+                <span>Supports PDF, PNG, JPG, WebP</span>
+                <span>·</span>
+                <span>Free: up to 3 pages / PDF</span>
+                <span>·</span>
+                <span>Pro: unlimited + merge + local OCR</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Active Page Stage -->
+          <div id="page-stage-wrap" class="page-stage-wrap" hidden>
+            <div id="page-stage" class="page-stage">
+              <canvas id="pdf-canvas"></canvas>
+              <div id="box-layer" class="box-layer"></div>
+              <div id="draw-preview" class="draw-preview" hidden></div>
+            </div>
+            <div id="page-footer-bar" class="page-footer-bar">
+              <span id="active-page-meta">Page 1 of 1</span>
+              <div class="page-footer-actions">
+                <button id="btn-page-rotate" class="btn btn-ghost btn-xs" type="button">Rotate 90° CW</button>
+                <button id="btn-page-delete" class="btn btn-ghost btn-xs btn-danger-text" type="button">Delete Page</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Global Drag Overlay -->
+        <div id="drag-overlay" class="drag-overlay" hidden>
+          <div class="drag-overlay-box">Release to load files locally</div>
+        </div>
+      </section>
+
+      <!-- Right Inspector Panel -->
+      <aside class="inspector" aria-label="Redaction tools and export">
+        <div class="tab-bar" role="tablist">
+          <button class="tab-btn active" data-tab="scan" role="tab" aria-selected="true" type="button">
+            PII Scan
+            <span id="tab-pending-badge" class="badge badge-amber" hidden>0</span>
+          </button>
+          <button class="tab-btn" data-tab="ocr" role="tab" aria-selected="false" type="button">
+            Local OCR
+          </button>
+          <button class="tab-btn" data-tab="export" role="tab" aria-selected="false" type="button">
+            Export
+          </button>
+        </div>
+
+        <!-- TAB 1: PII SCAN & REVIEW -->
+        <div id="tab-panel-scan" class="tab-panel active" role="tabpanel">
+          <div class="compliance-banner">
+            <strong>Human Review Required:</strong> Automated local scanning uses deterministic patterns and may miss sensitive items or produce false positives. Always review every page visually before sharing.
+          </div>
+
+          <section class="card">
+            <div class="card-header">
+              <span class="card-title">Detection Rules</span>
+              <span id="rules-tier-note" class="text-muted text-xs">Free: Email &amp; Phone</span>
+            </div>
+            <div id="pii-rules-list" class="rules-list"></div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <span class="card-title">Custom Keywords &amp; Regex</span>
+              <span id="custom-pro-tag" class="tag-pro">PRO</span>
+            </div>
+            <label class="field-label" for="custom-keywords">Keywords (comma or newline separated)</label>
+            <textarea id="custom-keywords" class="textarea" rows="2" placeholder="e.g. PROJECT-ALPHA, Acme Corp"></textarea>
+
+            <label class="field-label" for="custom-regex">Custom Regex (one per line)</label>
+            <textarea id="custom-regex" class="textarea textarea-mono" rows="2" placeholder="e.g. CASE-\d{4}-\d{3}"></textarea>
+            <div id="custom-regex-error" class="field-error" hidden></div>
+
+            <div class="profile-row">
+              <select id="profile-select" class="select-field" aria-label="Saved redaction profile">
+                <option value="">Saved Profiles…</option>
+              </select>
+              <button id="btn-save-profile" class="btn btn-secondary btn-xs" type="button">Save</button>
+              <button id="btn-del-profile" class="btn btn-ghost btn-xs" type="button" title="Delete selected profile">Del</button>
+            </div>
+          </section>
+
+          <button id="btn-run-scan" class="btn btn-primary btn-block" type="button" disabled>
+            Run Local PII Scan
+          </button>
+
+          <!-- Candidate Review Queue -->
+          <section class="card review-card">
+            <div class="card-header">
+              <span class="card-title">Review Queue</span>
+              <div class="review-counts">
+                <span id="pending-count-pill" class="badge badge-amber">0 unreviewed</span>
+                <span id="approved-count-pill" class="badge badge-slate">0 approved</span>
+              </div>
+            </div>
+            <div class="review-actions-row">
+              <button id="btn-approve-all" class="btn btn-secondary btn-xs" type="button" disabled>
+                Approve All Pending…
+              </button>
+              <button id="btn-dismiss-all" class="btn btn-ghost btn-xs" type="button" disabled>
+                Dismiss All Pending
+              </button>
+            </div>
+            <div id="review-queue" class="review-queue">
+              <div class="empty-inline">No candidates detected yet. Run a scan or draw boxes directly on the page.</div>
+            </div>
+          </section>
+        </div>
+
+        <!-- TAB 2: LOCAL OCR -->
+        <div id="tab-panel-ocr" class="tab-panel" role="tabpanel" hidden>
+          <div class="info-banner">
+            Runs <strong>Tesseract.js WASM</strong> locally inside an MV3 Offscreen Document using bundled English model data (<code>eng.traineddata.gz</code>). Zero CDN requests.
+          </div>
+
+          <section class="card">
+            <div class="card-header">
+              <span class="card-title">Offline OCR Engine</span>
+              <span id="ocr-pro-tag" class="tag-pro">PRO</span>
+            </div>
+
+            <label class="field-label" for="ocr-scope">Pages to process</label>
+            <select id="ocr-scope" class="select-field">
+              <option value="current">Current Page Only</option>
+              <option value="scanned">Scanned / Image Pages (no text layer)</option>
+              <option value="all">All Pages</option>
+            </select>
+
+            <div class="btn-row">
+              <button id="btn-run-ocr" class="btn btn-primary btn-flex" type="button" disabled>
+                Run Local OCR
+              </button>
+              <button id="btn-cancel-ocr" class="btn btn-danger btn-sm" type="button" hidden>
+                Cancel
+              </button>
+            </div>
+
+            <div id="ocr-progress-wrap" class="progress-wrap" hidden>
+              <div class="progress-meta">
+                <span id="ocr-status-text">Preparing…</span>
+                <span id="ocr-pct-text">0%</span>
+              </div>
+              <div class="progress-track">
+                <div id="ocr-progress-bar" class="progress-bar"></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <span class="card-title">Extracted Text (Current Page)</span>
+              <span id="ocr-conf-badge" class="count-chip" hidden>—</span>
+            </div>
+            <textarea id="ocr-output-text" class="textarea textarea-mono" rows="8" readonly placeholder="Run Local OCR on a scanned PDF or image page to inspect extracted text here."></textarea>
+            <div class="btn-row mt-8">
+              <button id="btn-ocr-scan-pii" class="btn btn-secondary btn-xs btn-flex" type="button" disabled>
+                Scan OCR Text for PII
+              </button>
+              <button id="btn-ocr-copy" class="btn btn-ghost btn-xs" type="button" disabled>Copy</button>
+              <button id="btn-ocr-download" class="btn btn-ghost btn-xs" type="button" disabled>.txt</button>
+            </div>
+          </section>
+        </div>
+
+        <!-- TAB 3: EXPORT & VERIFY -->
+        <div id="tab-panel-export" class="tab-panel" role="tabpanel" hidden>
+          <section class="card">
+            <div class="card-header">
+              <span class="card-title">Pixel-Burn Export Settings</span>
+            </div>
+
+            <label class="field-label" for="export-dpi">Rasterization DPI (Redacted Pages)</label>
+            <select id="export-dpi" class="select-field">
+              <option value="150">150 DPI — Standard (smaller file)</option>
+              <option value="200" selected>200 DPI — Crisp Legal Default</option>
+              <option value="300">300 DPI — Archival Print (Pro)</option>
+            </select>
+
+            <label class="checkbox-row mt-10">
+              <input id="opt-strip-meta" type="checkbox" checked />
+              <span>Strip PDF metadata (Author, Title, Subject, Keywords, Creator, Producer, XMP)</span>
+            </label>
+
+            <label class="checkbox-row">
+              <input id="opt-flatten-all" type="checkbox" />
+              <span>Flatten <em>all</em> pages as raster images (even unredacted pages)</span>
+            </label>
+
+            <label class="checkbox-row">
+              <input id="opt-ocr-overlay" type="checkbox" />
+              <span>Embed invisible OCR text layer on <em>unredacted</em> scanned pages</span>
+            </label>
+
+            <label class="field-label mt-10" for="export-filename">Output filename</label>
+            <input id="export-filename" class="input-field" type="text" value="redacted-output.pdf" />
+
+            <div id="export-summary-box" class="export-summary-box">
+              Load a document to preview export scope.
+            </div>
+
+            <button id="btn-export-pdf" class="btn btn-primary btn-block btn-lg mt-10" type="button" disabled>
+              Export Redacted PDF
+            </button>
+
+            <div id="export-progress-wrap" class="progress-wrap" hidden>
+              <div class="progress-meta">
+                <span id="export-status-text">Flattening pages…</span>
+                <span id="export-pct-text">0%</span>
+              </div>
+              <div class="progress-track">
+                <div id="export-progress-bar" class="progress-bar"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Verification Result Card -->
+          <section id="verify-card" class="card verify-card" hidden aria-live="polite">
+            <div class="verify-header">
+              <span id="verify-badge" class="badge badge-green">Redaction Verified</span>
+              <span id="verify-time" class="text-xs text-muted"></span>
+            </div>
+            <p id="verify-message" class="verify-message"></p>
+            <dl class="verify-stats">
+              <div><dt>Pages checked</dt><dd id="verify-pages">0</dd></div>
+              <div><dt>Flattened (0 chars)</dt><dd id="verify-flattened">0</dd></div>
+              <div><dt>Leaked strings</dt><dd id="verify-leaked">0</dd></div>
+              <div><dt>Metadata scrubbed</dt><dd id="verify-meta">—</dd></div>
+            </dl>
+            <div class="verify-hash">
+              <span>SHA-256:</span>
+              <code id="verify-sha256">—</code>
+            </div>
+            <div id="verify-details-list" class="verify-details-list"></div>
+          </section>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- MODAL: Upgrade / Polar.sh Licensing -->
+  <div id="modal-license" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-license-title">
+      <div class="modal-header">
+        <h2 id="modal-license-title">RedactVault Pro — One-Time License</h2>
+        <button class="modal-close" data-close-modal="modal-license" type="button" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <div id="license-limit-reason" class="compliance-banner" hidden></div>
+
+        <div class="tier-grid">
+          <div class="tier-box">
+            <div class="tier-name">Free</div>
+            <div class="tier-price">$0</div>
+            <ul>
+              <li>Up to 3 pages per PDF</li>
+              <li>Single-file processing</li>
+              <li>Manual Pixel-Burn boxes</li>
+              <li>Basic PII scan (Email &amp; Phone)</li>
+              <li>150–200 DPI + metadata strip</li>
+              <li>Post-export Verify check</li>
+            </ul>
+          </div>
+          <div class="tier-box tier-box-pro">
+            <div class="tier-name">Pro <span class="badge badge-gold">One-Time</span></div>
+            <div class="tier-price">$39</div>
+            <ul>
+              <li>Unlimited pages per PDF</li>
+              <li>Multi-PDF merge &amp; batch queue</li>
+              <li>Full PII pack (Luhn Card, SSN, IBAN, National ID, IPv4)</li>
+              <li>Custom keywords, regex &amp; saved profiles</li>
+              <li>100% local Tesseract OCR (offscreen)</li>
+              <li>Export up to 300 DPI</li>
+            </ul>
+          </div>
+        </div>
+
+        <div id="license-active-panel" class="license-active-panel" hidden>
+          <div class="verify-header">
+            <span class="badge badge-green">Pro Active</span>
+            <span id="license-display-key" class="mono-sm"></span>
+          </div>
+          <p id="license-meta-info" class="text-xs text-muted mt-6"></p>
+          <div class="btn-row mt-8">
+            <button id="btn-license-revalidate" class="btn btn-secondary btn-sm" type="button">Re-validate</button>
+            <button id="btn-license-deactivate" class="btn btn-danger btn-sm" type="button">Deactivate Key</button>
+          </div>
+        </div>
+
+        <div id="license-activate-panel" class="license-activate-panel">
+          <label class="field-label" for="license-key-input">Enter Polar.sh License Key</label>
+          <div class="btn-row">
+            <input id="license-key-input" class="input-field input-mono" type="text" placeholder="RV-XXXX-XXXX-XXXX-XXXX" autocomplete="off" />
+            <button id="btn-license-activate" class="btn btn-primary" type="button">Activate</button>
+          </div>
+          <div id="license-feedback" class="field-error" hidden></div>
+          <p class="text-xs text-muted mt-8">
+            No account or backend required. Your key is verified directly with Polar.sh Customer Portal API
+            (<code>api.polar.sh</code>) — document contents are never sent over the network.
+          </p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <a id="link-polar-checkout" href="https://polar.sh/redactvault" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+          Get Pro License ($39 one-time) ↗
+        </a>
+        <button class="btn btn-ghost" data-close-modal="modal-license" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Explicit Human Approval Confirmation -->
+  <div id="modal-approve-all" class="modal-backdrop" hidden>
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="modal-approve-title">
+      <div class="modal-header">
+        <h2 id="modal-approve-title">Confirm Human Review</h2>
+        <button class="modal-close" data-close-modal="modal-approve-all" type="button" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <p id="approve-all-summary" class="text-sm"></p>
+        <div class="compliance-banner mt-10">
+          Automated pattern matching can miss sensitive items or flag benign values. Confirm you have inspected the highlighted regions before approving them for permanent pixel-burn removal.
+        </div>
+        <label class="checkbox-row mt-10">
+          <input id="chk-confirm-human-review" type="checkbox" />
+          <span>I have reviewed these candidates and approve burning them permanently into pixels.</span>
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" data-close-modal="modal-approve-all" type="button">Cancel</button>
+        <button id="btn-confirm-approve-all" class="btn btn-primary" type="button" disabled>Approve Pending</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Air-Gap Architecture -->
+  <div id="modal-airgap" class="modal-backdrop" hidden>
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="modal-airgap-title">
+      <div class="modal-header">
+        <h2 id="modal-airgap-title">Air-Gapped Architecture</h2>
+        <button class="modal-close" data-close-modal="modal-airgap" type="button" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="text-sm">
+          RedactVault processes every PDF, image, regex scan, OCR recognition pass, and pixel-burn raster export
+          100% locally inside Chrome. Zero document bytes ever leave your device.
+        </p>
+        <dl class="airgap-list mt-10">
+          <div><dt>Permissions</dt><dd><code>offscreen</code>, <code>storage</code> only</dd></div>
+          <div><dt>Host access</dt><dd>None (no <code>&lt;all_urls&gt;</code>, no <code>tabs</code>, no <code>cookies</code>)</dd></div>
+          <div><dt>OCR Engine</dt><dd>Local Tesseract.js WASM + bundled <code>eng.traineddata.gz</code></dd></div>
+          <div><dt>PDF Engine</dt><dd>Local PDF.js + pdf-lib (eval disabled)</dd></div>
+          <div><dt>Network calls</dt><dd>Optional Polar.sh license check only when clicking Activate</dd></div>
+        </dl>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" data-close-modal="modal-airgap" type="button">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="workbench.js"></script>
+</body>
+</html>

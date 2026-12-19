@@ -1,0 +1,27 @@
+{
+  "name": "redactvault-extension",
+  "version": "1.0.0",
+  "description": "100% client-side, air-gapped Chrome Extension (Manifest V3) for local PDF pixel-burn redaction, offline Tesseract OCR, and PDF merge.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "icons": "node scripts/generate_icons.mjs",
+    "build": "node scripts/build.mjs",
+    "build:dev": "REDACTVAULT_DEV=1 node scripts/build.mjs",
+    "audit": "node scripts/audit_mv3.mjs",
+    "fixtures": "node test/generate_fixtures.mjs",
+    "test:unit": "node test/verify_core.mjs",
+    "test:e2e": "node test/e2e_extension.mjs",
+    "test": "npm run build && npm run audit && npm run test:unit && npm run test:e2e"
+  },
+  "dependencies": {
+    "@tesseract.js-data/eng": "1.0.0",
+    "pdf-lib": "1.17.1",
+    "pdfjs-dist": "4.10.38",
+    "tesseract.js": "6.0.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright-core": "1.52.0"
+  }
+}

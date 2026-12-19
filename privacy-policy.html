@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — RedactVault</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #F8FAFC;
+      --card: #FFFFFF;
+      --ink: #0F172A;
+      --muted: #475569;
+      --border: #E2E8F0;
+      --accent: #1E3A5F;
+      --green-bg: #D1FAE5;
+      --green-ink: #065F46;
+      --green-border: #10B981;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0B1120;
+        --card: #111827;
+        --ink: #F1F5F9;
+        --muted: #94A3B8;
+        --border: #1E293B;
+        --accent: #60A5FA;
+        --green-bg: rgba(16, 185, 129, 0.16);
+        --green-ink: #6EE7B7;
+        --green-border: #059669;
+      }
+    }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+    }
+    main {
+      max-width: 760px;
+      margin: 40px auto;
+      padding: 0 20px 60px;
+    }
+    article {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 36px 40px;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 28px;
+      letter-spacing: -0.02em;
+    }
+    h2 {
+      margin: 28px 0 10px;
+      font-size: 18px;
+      color: var(--accent);
+    }
+    .meta {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+    .callout {
+      background: var(--green-bg);
+      color: var(--green-ink);
+      border: 1px solid var(--green-border);
+      border-radius: 10px;
+      padding: 14px 18px;
+      font-weight: 600;
+      margin: 18px 0 24px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      background: rgba(148, 163, 184, 0.18);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    ul {
+      padding-left: 20px;
+    }
+    li {
+      margin-bottom: 6px;
+    }
+    footer {
+      margin-top: 24px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <article>
+      <h1>Privacy Policy — RedactVault</h1>
+      <p class="meta">
+        Effective Date: December 19, 2026 · Chrome Extension (Manifest V3) · Developer: [YOUR LEGAL NAME / COMPANY NAME]
+      </p>
+
+      <div class="callout">
+        Zero-Upload Guarantee: All PDFs, images, PII scans, OCR recognition, pixel-burn rasterization, metadata stripping,
+        and redaction verification run 100% locally inside your browser. Your documents never leave your device.
+      </div>
+
+      <h2>1. Information We Do Not Collect</h2>
+      <p>RedactVault does not collect, upload, store remotely, sell, or share:</p>
+      <ul>
+        <li>Uploaded PDFs, images, scanned files, or exported redacted PDFs</li>
+        <li>Extracted document text, OCR results, or redaction coordinates</li>
+        <li>PII scan matches, custom keywords, or custom regex rules</li>
+        <li>Browsing history, active tabs, URLs, cookies, or web page contents</li>
+        <li>Analytics, telemetry, crash reports, or advertising identifiers</li>
+      </ul>
+      <p>The extension contains zero third-party analytics SDKs, zero remotely hosted code, zero external fonts, and zero CDN requests.</p>
+
+      <h2>2. Local Browser Storage</h2>
+      <p>
+        RedactVault stores data only inside Chrome's local storage (<code>chrome.storage.local</code>, never synced to cloud servers):
+      </p>
+      <ul>
+        <li>Display preferences (light/dark theme, default export DPI, metadata stripping toggle, burn fill color/label)</li>
+        <li>User-defined custom redaction profiles (Pro tier)</li>
+        <li>Optional Polar.sh license validation state (key, masked display key, activation ID, expiry, last-validated date for offline grace)</li>
+      </ul>
+
+      <h2>3. Optional License Validation (Polar.sh)</h2>
+      <p>
+        The Free tier makes zero network requests. If you purchase a one-time <strong>RedactVault Pro</strong> license and click
+        <em>Activate</em>, <em>Re-validate</em>, or <em>Deactivate Key</em>, the extension sends a direct HTTPS POST request to
+        <code>https://api.polar.sh/v1/customer-portal/license-keys/validate</code> (and <code>/activate</code> or <code>/deactivate</code>
+        if device activations are enabled) containing only your license key, the RedactVault organization UUID, a generic device label,
+        and (if applicable) an activation ID. No document contents or metadata are ever transmitted.
+      </p>
+
+      <h2>4. Minimal Permissions</h2>
+      <ul>
+        <li><code>offscreen</code>: Runs bundled local Tesseract.js WebAssembly OCR workers inside a hidden MV3 offscreen document.</li>
+        <li><code>storage</code>: Saves local settings, custom redaction profiles, and optional license state in <code>chrome.storage.local</code>.</li>
+      </ul>
+      <p>RedactVault requests no host permissions, no <code>&lt;all_urls&gt;</code>, no <code>tabs</code>, no <code>cookies</code>, and no <code>webRequest</code>.</p>
+
+      <h2>5. Compliance &amp; User Verification Notice</h2>
+      <p>
+        Automated pattern-based PII detection may miss sensitive items or generate false positives. Users must explicitly review
+        all detected candidates and visually inspect exported documents before sharing them.
+      </p>
+
+      <h2>6. Contact</h2>
+      <p>
+        Questions about this privacy policy may be directed to:<br />
+        <strong>[YOUR LEGAL NAME / COMPANY NAME]</strong><br />
+        Email: <code>[YOUR SUPPORT EMAIL]</code>
+      </p>
+    </article>
+    <footer>RedactVault — 100% Local PDF Redaction, OCR &amp; Merge Workbench</footer>
+  </main>
+</body>
+</html>

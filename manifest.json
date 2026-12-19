@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "RedactVault — Local PDF Redactor & OCR",
+  "short_name": "RedactVault",
+  "version": "1.0.0",
+  "description": "100% local, zero-upload PDF redaction (pixel-burn), offline OCR, and PDF merge workbench. Your files never leave your browser.",
+  "permissions": [
+    "offscreen",
+    "storage"
+  ],
+  "action": {
+    "default_title": "Open RedactVault Workbench",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  }
+}
