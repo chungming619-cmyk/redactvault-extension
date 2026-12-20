@@ -18,7 +18,7 @@ RedactVault provides a single, self-contained local workbench tab for permanentl
 
 **PRICING & FEATURE DISCLOSURE (UPFRONT BEFORE INSTALL):**
 - **Free Tier ($0 — no account, no watermark):** Redact & export up to **3 pages per PDF**, single-file processing, manual pixel-burn redaction boxes, basic local PII scan (**email & phone regex**), 150–200 DPI export, metadata stripping, and built-in post-export verification.
-- **RedactVault Pro ($39 One-Time Lifetime Unlock — no subscription):** **Unlimited pages**, **multi-PDF merge**, **full PII rule pack** (Luhn credit cards, US SSN, Mod-97 IBAN, National IDs, IPv4), **custom keywords & regex + saved profiles**, **100% offline local OCR**, and export **up to 300 DPI**. Checkout: https://buy.polar.sh/polar_cl_lIBSr0e6HHHTtzcQ6pGY1AvFJ4RJ6MJOkhGN12Q1exH
+- **RedactVault Pro ($19 one-time lifetime unlock — Early Bird Launch Price, no subscription):** **Unlimited pages**, **multi-PDF merge**, **full PII rule pack** (Luhn credit cards, US SSN, Mod-97 IBAN, National IDs, IPv4), **custom keywords & regex + saved profiles**, **100% offline local OCR**, and export **up to 300 DPI**. Checkout: https://buy.polar.sh/polar_cl_lIBSr0e6HHHTtzcQ6pGY1AvFJ4RJ6MJOkhGN12Q1exH
 
 ---
 
@@ -60,7 +60,7 @@ Drawing a black rectangle over PDF text in a standard viewer does **not** actual
 - 150–200 DPI rasterization + automatic metadata stripping
 - Post-export "Verify Redaction" self-check
 
-**RedactVault Pro ($39 One-Time Lifetime Unlock — No subscription):**
+**RedactVault Pro ($19 one-time lifetime unlock — Early Bird Launch Price, No subscription):**
 - **Unlimited pages** per PDF
 - **Multi-PDF merge** & batch queue
 - **Full PII rule pack** (Luhn Credit Cards, US SSN, Mod-97 IBAN, National IDs, IPv4)
@@ -75,8 +75,9 @@ Licenses are fulfilled via **Polar.sh** (`https://buy.polar.sh/polar_cl_lIBSr0e6
 ### Publisher & Support Information
 - **Seller / Publisher:** CM Tools (Chung Ming Chan)
 - **Support / Privacy Email:** `chungming619@gmail.com`
+- **Homepage URL:** `https://redactvault-one.vercel.app`
 - **Pro Checkout URL:** `https://buy.polar.sh/polar_cl_lIBSr0e6HHHTtzcQ6pGY1AvFJ4RJ6MJOkhGN12Q1exH`
-- **Privacy Policy:** Deploy `site/privacy-policy.html` to Vercel and enter the live HTTPS URL in the Chrome Web Store Developer Dashboard.
+- **Privacy Policy URL:** `https://redactvault-one.vercel.app/privacy-policy.html`
 
 ---
 

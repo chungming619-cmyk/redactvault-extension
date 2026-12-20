@@ -12,7 +12,7 @@ export const POLAR_CONFIG = {
   API_BASE: 'https://api.polar.sh/v1/customer-portal/license-keys',
   POLAR_ORG_ID: 'b017a420-5c26-4010-83b0-9489470b47a8',
   CHECKOUT_URL: 'https://buy.polar.sh/polar_cl_lIBSr0e6HHHTtzcQ6pGY1AvFJ4RJ6MJOkhGN12Q1exH',
-  PRICE_DISPLAY: '$39 one-time',
+  PRICE_DISPLAY: '$19 one-time lifetime unlock',
   OFFLINE_GRACE_DAYS: 30,
   STORAGE_KEY: 'redactvault_license_v1',
 };

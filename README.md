@@ -17,7 +17,7 @@
   - Sequential page-by-page processing with immediate canvas disposal to prevent tab OOM on 50+ page PDFs, progress bar, cancel button, `.txt` export, optional invisible OCR overlay on *unredacted* pages only, and one-click PII scanning of OCR output.
 - **Freemium Gating + Zero-Backend Polar.sh Licensing**:
   - **Free**: up to 3 pages/PDF, single-file processing, manual boxes, Email & Phone PII scan, 150–200 DPI, metadata strip, Verify check.
-  - **Pro ($39 one-time)**: unlimited pages, multi-PDF merge, full PII pack + custom regex/keywords + saved profiles, local OCR, up to 300 DPI.
+  - **Pro ($19 one-time lifetime unlock — Early Bird)**: unlimited pages, multi-PDF merge, full PII pack + custom regex/keywords + saved profiles, local OCR, up to 300 DPI.
   - Uses Polar.sh's public Customer Portal License Key API (`POST https://api.polar.sh/v1/customer-portal/license-keys/validate` & `/activate` & `/deactivate`) with **zero secret tokens** inside the extension and a 30-day offline grace period.
 
 ---
@@ -111,10 +111,10 @@ No Polar access tokens or secret keys are stored inside the extension — Polar'
 
 ## Standalone Static Site (`site/` for Vercel)
 
-Deploy the zero-dependency `site/` folder directly to Vercel (set Framework Preset to **Other** and Root Directory to `site`):
+Auto-deployed from `site/` on Vercel (Framework Preset: **Other**, Root Directory: `site`):
 
-- `site/index.html` — Product landing page (Free vs Pro comparison, Polar.sh checkout CTA, zero external CDNs/fonts)
-- `site/privacy-policy.html` — Standalone Privacy Policy page ready for Chrome Web Store Developer Dashboard
+- Homepage: `https://redactvault-one.vercel.app` (`site/index.html` — Free vs Pro comparison, Polar.sh checkout CTA, zero external CDNs/fonts)
+- Privacy Policy: `https://redactvault-one.vercel.app/privacy-policy.html` (`site/privacy-policy.html` — standalone Privacy Policy page for Chrome Web Store)
 
 ---
 
@@ -145,8 +145,8 @@ For local development/QA testing without a live Polar license key:
 
 ## Pre-Upload Chrome Web Store Checklist
 
-1. Deploy `site/` to Vercel and enter the live HTTPS `privacy-policy.html` URL in the Chrome Web Store Developer Dashboard.
-2. Copy listing text and permission justifications from `CWS_LISTING.md` (already populated with `CM Tools (Chung Ming Chan)`, `chungming619@gmail.com`, and live Polar.sh checkout URL).
+1. Confirm live site and privacy policy respond at `https://redactvault-one.vercel.app` and `https://redactvault-one.vercel.app/privacy-policy.html`.
+2. Copy listing text and permission justifications from `CWS_LISTING.md` (already populated with `$19 one-time lifetime unlock`, `CM Tools (Chung Ming Chan)`, `chungming619@gmail.com`, live Vercel URLs, and Polar.sh checkout URL).
 3. Upload `dist/promo-440x280.png` and the 4 `1280×800` RGB PNG screenshots from `dist/store-screenshots/`.
 4. Run `npm test` to confirm clean build, audit pass, unit tests, and E2E pass.
 5. Upload `dist/redactvault-mv3.zip` to the Chrome Web Store Developer Dashboard.

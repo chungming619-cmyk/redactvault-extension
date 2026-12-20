@@ -268,7 +268,7 @@ async function handleFiles(fileList) {
   const existingFileCount = state.files.size;
   if (!state.caps.allowProfiles && (existingFileCount > 0 || files.length > 1)) {
     openLicenseModal(
-      'Free tier supports single-file processing. Upgrade to RedactVault Pro ($39 one-time) for multi-PDF merge and batch workflows.'
+      'Free tier supports single-file processing. Upgrade to RedactVault Pro ($19 one-time lifetime unlock) for multi-PDF merge and batch workflows.'
     );
     return;
   }
@@ -840,7 +840,7 @@ function renderRulesList() {
       const proTag = el('span', { className: 'tag-pro', title: 'Unlock with Pro license' }, 'PRO');
       row.addEventListener('click', (e) => {
         if (e.target === chk) return;
-        openLicenseModal(`${rule.label} detection is included in RedactVault Pro ($39 one-time).`);
+        openLicenseModal(`${rule.label} detection is included in RedactVault Pro ($19 one-time lifetime unlock).`);
       });
       row.appendChild(proTag);
     }
@@ -1078,7 +1078,7 @@ async function ensureOffscreenReady() {
 
 async function runLocalOcr() {
   if (!state.caps.allowOcr) {
-    openLicenseModal('100% local Tesseract.js OCR is included in RedactVault Pro ($39 one-time).');
+    openLicenseModal('100% local Tesseract.js OCR is included in RedactVault Pro ($19 one-time lifetime unlock).');
     return;
   }
   if (state.pages.length === 0 || state.ocrJobId) return;
@@ -1234,7 +1234,7 @@ async function runExportAndVerify() {
   // Enforce Free Tier page limit cleanly
   if (state.pages.length > state.caps.maxPagesPerPdf) {
     openLicenseModal(
-      `This document has ${state.pages.length} pages. Free tier exports up to ${state.caps.maxPagesPerPdf} pages per PDF — upgrade to Pro ($39 one-time) for unlimited pages.`
+      `This document has ${state.pages.length} pages. Free tier exports up to ${state.caps.maxPagesPerPdf} pages per PDF — upgrade to Pro ($19 one-time lifetime unlock) for unlimited pages.`
     );
     return;
   }
@@ -1249,7 +1249,7 @@ async function runExportAndVerify() {
 
   const dpi = Number($('export-dpi').value) || 200;
   if (!state.caps.allowedDpis.includes(dpi)) {
-    openLicenseModal(`${dpi} DPI archival export is included in RedactVault Pro ($39 one-time).`);
+    openLicenseModal(`${dpi} DPI archival export is included in RedactVault Pro ($19 one-time lifetime unlock).`);
     return;
   }
 
@@ -1594,7 +1594,7 @@ function bindEvents() {
     const val = Number(e.target.value);
     if (!state.caps.allowedDpis.includes(val)) {
       e.target.value = '200';
-      openLicenseModal('300 DPI archival export requires RedactVault Pro ($39 one-time).');
+      openLicenseModal('300 DPI archival export requires RedactVault Pro ($19 one-time lifetime unlock).');
       return;
     }
     state.settings.dpi = val;

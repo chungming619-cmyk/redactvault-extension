@@ -3,7 +3,9 @@
 **Effective Date:** December 19, 2026  
 **Product:** RedactVault — Local PDF Redactor & OCR (Chrome Extension, Manifest V3)  
 **Seller / Developer:** CM Tools (Chung Ming Chan)  
-**Support & Privacy Email:** `chungming619@gmail.com`
+**Support & Privacy Email:** `chungming619@gmail.com`  
+**Website:** `https://redactvault-one.vercel.app`  
+**Privacy Policy URL:** `https://redactvault-one.vercel.app/privacy-policy.html`
 
 ---
 
