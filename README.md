@@ -2,6 +2,12 @@
 
 **RedactVault** is a production-grade, 100% client-side, air-gapped Chrome Extension (Manifest V3) for permanently redacting PDFs and images, running offline Tesseract.js OCR inside an MV3 Offscreen Document, and merging/reordering pages — with **zero file uploads** and **minimal permissions (`["offscreen", "storage"]`)**.
 
+## Install & Live Links
+
+- **Chrome Web Store:** https://chromewebstore.google.com/detail/cekdopnibmidpiocgflbfnfnhgjfpnjc
+- **Website:** https://redactvault-one.vercel.app
+- **Privacy Policy:** https://redactvault-one.vercel.app/privacy-policy.html
+
 ## Key Features
 
 - **Dedicated Full-Tab Workbench (`workbench.html`)**: Drag-and-drop PDFs, PNG, JPG, or WebP files; multi-page thumbnail rail with drag-and-drop reorder, 90° clockwise rotation (auto-rotates redaction boxes), and page delete; zoomable viewer; Undo/Redo (`Ctrl+Z` / `Ctrl+Shift+Z`); Light/Dark legal-tech UI.
