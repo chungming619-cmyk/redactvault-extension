@@ -1,6 +1,6 @@
 {
   "name": "redactvault-extension",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "100% client-side, air-gapped Chrome Extension (Manifest V3) for local PDF pixel-burn redaction, offline Tesseract OCR, and PDF merge.",
   "type": "module",
   "private": true,

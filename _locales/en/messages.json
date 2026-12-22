@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "RedactVault — Local PDF Redactor & OCR",
+    "description": "Extension title shown in Chrome Web Store and browser UI (<= 45 chars)."
+  },
+  "extDesc": {
+    "message": "100% local, zero-upload PDF redaction (pixel-burn), offline OCR, and PDF merge workbench. Your files never leave your browser.",
+    "description": "Extension summary shown in Chrome Web Store (<= 132 chars)."
+  }
+}

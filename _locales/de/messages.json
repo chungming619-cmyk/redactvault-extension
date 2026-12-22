@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "RedactVault — PDF offline schwärzen & OCR",
+    "description": "Extension title in German (<= 45 chars)."
+  },
+  "extDesc": {
+    "message": "PDFs 100 % lokal & offline schwärzen (Pixel-Burn), Offline-OCR und Zusammenführen – Datenschutz ohne Upload direkt im Browser.",
+    "description": "Extension summary in German (<= 132 chars)."
+  }
+}

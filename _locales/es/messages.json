@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "RedactVault: Censurar PDF sin conexión y OCR",
+    "description": "Extension title in Spanish (<= 45 chars)."
+  },
+  "extDesc": {
+    "message": "Censura PDF 100 % sin conexión y oculta datos sensibles de forma permanente, con OCR local y fusión. Tus archivos no se suben.",
+    "description": "Extension summary in Spanish (<= 132 chars)."
+  }
+}

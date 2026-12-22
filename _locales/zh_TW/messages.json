@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "RedactVault — 本機 PDF 塗黑遮蔽與離線 OCR",
+    "description": "Extension title in Traditional Chinese (<= 45 chars)."
+  },
+  "extDesc": {
+    "message": "100% 本機離線 PDF 塗黑遮蔽、個資去識別化、離線 OCR 與合併工具。採用像素燒錄永久移除機密文字與中繼資料，檔案絕不上傳雲端。",
+    "description": "Extension summary in Traditional Chinese (<= 132 chars)."
+  }
+}

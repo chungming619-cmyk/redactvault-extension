@@ -73,7 +73,14 @@ function audit() {
       errors.push(`CSP extension_pages must be "${expectedCsp}", got "${manifest.content_security_policy?.extension_pages}"`);
     }
 
-    if ((manifest.description || '').length > 132) {
+    const usesMsg = /^__MSG_[A-Za-z0-9_]+__$/.test(manifest.name || '') || /^__MSG_[A-Za-z0-9_]+__$/.test(manifest.description || '');
+    if (usesMsg && !manifest.default_locale) {
+      errors.push('manifest.json uses __MSG_...__ placeholder without default_locale');
+    }
+    if (!/^__MSG_[A-Za-z0-9_]+__$/.test(manifest.name || '') && (manifest.name || '').length > 45) {
+      errors.push(`name exceeds 45 chars (${manifest.name.length})`);
+    }
+    if (!/^__MSG_[A-Za-z0-9_]+__$/.test(manifest.description || '') && (manifest.description || '').length > 132) {
       errors.push(`description exceeds 132 chars (${manifest.description.length})`);
     }
 
@@ -94,6 +101,49 @@ function audit() {
       }
     }
     checks.push('Manifest V3 schema, minimal permissions ["offscreen", "storage"], CSP, and PNG icons (16/48/128)');
+
+    // 1b. Validate MV3 i18n _locales/
+    const localesDir = path.join(EXT_DIR, '_locales');
+    const requiredLocales = ['en', 'zh_TW', 'de', 'fr', 'es'];
+    const localeSummary = [];
+    if (!fs.existsSync(localesDir)) {
+      errors.push('Missing _locales/ directory in dist/extension/');
+    } else {
+      for (const loc of requiredLocales) {
+        const msgPath = path.join(localesDir, loc, 'messages.json');
+        if (!fs.existsSync(msgPath)) {
+          errors.push(`Missing required locale file: _locales/${loc}/messages.json`);
+        }
+      }
+      for (const entry of fs.readdirSync(localesDir, { withFileTypes: true })) {
+        if (!entry.isDirectory()) continue;
+        const loc = entry.name;
+        const msgPath = path.join(localesDir, loc, 'messages.json');
+        if (!fs.existsSync(msgPath)) {
+          errors.push(`Locale directory _locales/${loc}/ missing messages.json`);
+          continue;
+        }
+        try {
+          const parsed = JSON.parse(fs.readFileSync(msgPath, 'utf8'));
+          const extName = parsed?.extName?.message;
+          const extDesc = parsed?.extDesc?.message;
+          if (typeof extName !== 'string' || extName.trim().length === 0) {
+            errors.push(`_locales/${loc}/messages.json missing non-empty extName.message`);
+          } else if (extName.length > 45) {
+            errors.push(`_locales/${loc}/messages.json extName exceeds 45 chars (${extName.length}): "${extName}"`);
+          }
+          if (typeof extDesc !== 'string' || extDesc.trim().length === 0) {
+            errors.push(`_locales/${loc}/messages.json missing non-empty extDesc.message`);
+          } else if (extDesc.length > 132) {
+            errors.push(`_locales/${loc}/messages.json extDesc exceeds 132 chars (${extDesc.length}): "${extDesc}"`);
+          }
+          localeSummary.push(`${loc} (name:${typeof extName === 'string' ? extName.length : 0}/45, desc:${typeof extDesc === 'string' ? extDesc.length : 0}/132)`);
+        } catch (err) {
+          errors.push(`_locales/${loc}/messages.json invalid JSON: ${String(err?.message || err)}`);
+        }
+      }
+    }
+    checks.push(`i18n _locales validated: ${localeSummary.join(', ')}`);
   }
 
   // 2. Verify required local vendor files exist

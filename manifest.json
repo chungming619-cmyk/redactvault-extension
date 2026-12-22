@@ -1,9 +1,10 @@
 {
   "manifest_version": 3,
-  "name": "RedactVault — Local PDF Redactor & OCR",
+  "default_locale": "en",
+  "name": "__MSG_extName__",
   "short_name": "RedactVault",
-  "version": "1.0.0",
-  "description": "100% local, zero-upload PDF redaction (pixel-burn), offline OCR, and PDF merge workbench. Your files never leave your browser.",
+  "version": "1.0.1",
+  "description": "__MSG_extDesc__",
   "permissions": [
     "offscreen",
     "storage"

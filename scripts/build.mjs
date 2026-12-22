@@ -147,6 +147,7 @@ async function build() {
   for (const icon of ['icon16.png', 'icon48.png', 'icon128.png']) {
     copyFile(path.join('src/icons', icon), path.join(EXT_DIR, 'icons', icon));
   }
+  copyDir('_locales', path.join(EXT_DIR, '_locales'));
 
   // Copy local vendor runtime files (zero CDN fetches!)
   copyFile(

@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "RedactVault — Caviarder PDF hors ligne & OCR",
+    "description": "Extension title in French (<= 45 chars)."
+  },
+  "extDesc": {
+    "message": "Caviardez vos PDF 100 % hors ligne, masquez vos données sensibles par pixellisation définitive, OCR local et fusion sans envoi.",
+    "description": "Extension summary in French (<= 132 chars)."
+  }
+}
