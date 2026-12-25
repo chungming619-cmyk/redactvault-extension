@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://redactvault-one.vercel.app/sitemap.xml

@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How to Run Local Offline OCR and Redact Scanned PDFs in Chrome | RedactVault</title>
+  <meta name="description" content="Learn how to extract text from scanned image-only PDFs using bundled Tesseract.js WASM OCR inside Chrome without any CDN or cloud uploads, then pixel-burn PII." />
+  <link rel="canonical" href="https://redactvault-one.vercel.app/guides/offline-pdf-ocr-chrome.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="How to Run Local Offline OCR and Redact Scanned PDFs in Chrome" />
+  <meta property="og:description" content="Run 100% offline Tesseract.js WebAssembly OCR on scanned PDFs inside a Manifest V3 Offscreen Document, scan for PII, and pixel-burn sensitive data locally." />
+  <meta property="og:url" content="https://redactvault-one.vercel.app/guides/offline-pdf-ocr-chrome.html" />
+  <meta property="og:site_name" content="RedactVault" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="How to Run Local Offline OCR and Redact Scanned PDFs in Chrome" />
+  <meta name="twitter:description" content="Extract text from scanned PDFs 100% offline in Chrome with bundled Tesseract WASM OCR and redact PII locally." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "headline": "How to Run Local Offline OCR and Redact Scanned PDFs in Chrome",
+        "description": "Practical guide to running bundled local Tesseract.js WASM OCR on scanned PDFs inside Chrome and redacting detected PII offline.",
+        "datePublished": "2026-12-25",
+        "dateModified": "2026-12-25",
+        "author": {
+          "@type": "Organization",
+          "name": "CM Tools (Chung Ming Chan)"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "CM Tools (Chung Ming Chan)"
+        },
+        "mainEntityOfPage": "https://redactvault-one.vercel.app/guides/offline-pdf-ocr-chrome.html"
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Why do standard PII scanners miss scanned PDFs?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Scanned PDFs and phone photos contain only raster image pixels with no PDF text layer. Without OCR to recognize characters and word bounding boxes, regex scanners have no text to inspect."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does RedactVault download OCR language models from a CDN?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. RedactVault bundles tesseract.js, its WebAssembly cores, and English trained data (eng.traineddata.gz) directly inside the extension package for zero-CDN offline OCR."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does RedactVault handle large 50+ page scanned PDFs?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "OCR runs inside a Manifest V3 Offscreen Document one page at a time, immediately disposing temporary rendering canvases after each page so browser memory stays low."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #F1F5F9;
+      --surface: #FFFFFF;
+      --subtle: #F8FAFC;
+      --ink: #0F172A;
+      --muted: #475569;
+      --subtle-ink: #64748B;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --primary: #1E3A5F;
+      --primary-hover: #152C4A;
+      --primary-ink: #FFFFFF;
+      --green-bg: #D1FAE5;
+      --green-border: #10B981;
+      --green-ink: #065F46;
+      --amber-bg: #FEF3C7;
+      --amber-border: #F59E0B;
+      --amber-ink: #92400E;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0B1120;
+        --surface: #111827;
+        --subtle: #0F172A;
+        --ink: #F1F5F9;
+        --muted: #CBD5E1;
+        --subtle-ink: #94A3B8;
+        --border: #1E293B;
+        --border-strong: #334155;
+        --primary: #3B82F6;
+        --primary-hover: #2563EB;
+        --primary-ink: #FFFFFF;
+        --green-bg: rgba(16, 185, 129, 0.16);
+        --green-border: #059669;
+        --green-ink: #6EE7B7;
+        --amber-bg: rgba(245, 158, 11, 0.16);
+        --amber-border: #D97706;
+        --amber-ink: #FCD34D;
+        --shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+      }
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.7;
+    }
+    a { color: var(--primary); }
+    .container { max-width: 900px; margin: 0 auto; padding: 0 24px; }
+    header { border-bottom: 1px solid var(--border); background: var(--surface); }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; padding: 16px 0; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; text-decoration: none; color: var(--ink); }
+    .brand-name { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+    .brand-sub { font-size: 11px; color: var(--subtle-ink); text-transform: uppercase; letter-spacing: 0.06em; }
+    .nav-links { display: flex; align-items: center; gap: 18px; font-size: 14px; font-weight: 600; flex-wrap: wrap; }
+    .nav-links a { text-decoration: none; color: var(--muted); }
+    .nav-links a:hover { color: var(--ink); }
+    main { padding: 36px 0 56px; }
+    .breadcrumb { font-size: 13px; color: var(--subtle-ink); margin-bottom: 18px; }
+    .breadcrumb a { text-decoration: none; }
+    article.guide {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 38px 40px;
+      box-shadow: var(--shadow);
+    }
+    @media (max-width: 640px) {
+      article.guide { padding: 24px 20px; }
+    }
+    .pill-safe {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 4px 12px; border-radius: 999px;
+      background: var(--green-bg); border: 1px solid var(--green-border); color: var(--green-ink);
+      font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+    }
+    h1 { margin: 14px 0 10px; font-size: clamp(26px, 4vw, 34px); line-height: 1.2; letter-spacing: -0.02em; }
+    .lead { font-size: 17px; color: var(--muted); margin: 0 0 24px; }
+    h2 { margin: 30px 0 10px; font-size: 21px; letter-spacing: -0.01em; }
+    h3 { margin: 20px 0 6px; font-size: 16px; }
+    p { margin: 0 0 14px; color: var(--muted); }
+    ul, ol { margin: 0 0 16px; padding-left: 22px; color: var(--muted); }
+    li { margin-bottom: 7px; }
+    strong { color: var(--ink); }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px; background: rgba(148, 163, 184, 0.18); padding: 1px 5px; border-radius: 4px;
+    }
+    .callout {
+      padding: 14px 18px; border-radius: 10px; margin: 18px 0 22px; font-size: 14px;
+    }
+    .callout-green { background: var(--green-bg); border: 1px solid var(--green-border); color: var(--green-ink); }
+    .callout-amber { background: var(--amber-bg); border: 1px solid var(--amber-border); color: var(--amber-ink); }
+    .cta-box {
+      margin-top: 32px; padding: 26px; border-radius: 12px;
+      background: var(--subtle); border: 1px solid var(--border-strong);
+      text-align: center;
+    }
+    .cta-box h2 { margin-top: 0; }
+    .cta-row { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 11px 20px; border-radius: 8px; font-size: 14px; font-weight: 700;
+      text-decoration: none; border: 1px solid transparent;
+    }
+    .btn-primary { background: var(--primary); color: var(--primary-ink); }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: var(--surface); color: var(--ink); border-color: var(--border-strong); }
+    .faq-item { border-top: 1px solid var(--border); padding-top: 14px; margin-top: 14px; }
+    footer {
+      border-top: 1px solid var(--border); background: var(--surface);
+      padding: 26px 0; font-size: 13px; color: var(--subtle-ink);
+    }
+    .footer-inner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    .footer-links { display: flex; gap: 18px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="../index.html">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="32" height="32" aria-hidden="true">
+          <defs>
+            <linearGradient id="rv-bg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#1E3A5F"/>
+              <stop offset="100%" stop-color="#0F1E34"/>
+            </linearGradient>
+          </defs>
+          <rect x="4" y="4" width="120" height="120" rx="26" fill="url(#rv-bg)"/>
+          <path d="M64 18 L100 28 C100 62 96 86 64 108 C32 86 28 62 28 28 Z" fill="#F4F7FA" stroke="#B4C6DC" stroke-width="2"/>
+          <rect x="41" y="40" width="34" height="7" rx="3.5" fill="#475569"/>
+          <rect x="35" y="57" width="58" height="16" rx="3" fill="#0B1120"/>
+          <rect x="75" y="61.5" width="12" height="7" rx="1.5" fill="#D99E2E"/>
+          <rect x="41" y="81" width="24" height="7" rx="3.5" fill="#64748B"/>
+          <circle cx="80" cy="84.5" r="6.5" fill="#059669"/>
+        </svg>
+        <div>
+          <div class="brand-name">RedactVault</div>
+          <div class="brand-sub">by CM Tools</div>
+        </div>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="../index.html">Home</a>
+        <a href="../index.html#pricing">Pricing</a>
+        <a href="../privacy-policy.html">Privacy Policy</a>
+        <a href="mailto:chungming619@gmail.com">Support</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <div class="breadcrumb">
+        <a href="../index.html">RedactVault</a> / Guides / <span>Offline PDF OCR in Chrome</span>
+      </div>
+
+      <article class="guide">
+        <span class="pill-safe">Bundled WASM OCR · Zero CDN</span>
+        <h1>How to Run Local Offline OCR and Redact Scanned PDFs in Chrome</h1>
+        <p class="lead">
+          Scanned invoices, court exhibits, and photographed IDs have no selectable text layer — which means standard
+          find-and-redact tools miss them completely. RedactVault bundles Tesseract.js WebAssembly OCR directly inside
+          the extension so you can recognize text, detect PII, and pixel-burn sensitive areas completely offline.
+        </p>
+
+        <h2>Why Bundled Offscreen OCR Matters for Privacy</h2>
+        <p>
+          Many "client-side" OCR tools quietly fetch WebAssembly cores and <code>traineddata</code> language models from
+          public CDNs at runtime, or send page images to a cloud OCR API. In air-gapped or regulated environments, even
+          outbound CDN calls can be blocked or prohibited.
+        </p>
+        <div class="callout callout-green">
+          <strong>Zero External Fetches:</strong> RedactVault packages <code>worker.min.js</code>,
+          <code>tesseract-core-simd-lstm.wasm.js</code>, <code>tesseract-core-lstm.wasm.js</code>, and
+          <code>eng.traineddata.gz</code> directly inside the extension bundle and runs them inside a Manifest V3
+          Offscreen Document (<code>offscreen.html</code>) with <code>workerBlobURL: false</code>.
+        </div>
+
+        <h2>Step-by-Step: OCR &amp; Redact a Scanned PDF</h2>
+        <ol>
+          <li>
+            <strong>Load your scanned PDF or image:</strong> Drop a scanned PDF, PNG, JPG, or WebP into the RedactVault
+            workbench.
+          </li>
+          <li>
+            <strong>Open the Local OCR tab:</strong> Choose your scope — <em>Current Page Only</em>,
+            <em>Scanned / Image Pages (no text layer)</em>, or <em>All Pages</em> — and click <strong>Run Local OCR</strong>.
+          </li>
+          <li>
+            <strong>Sequential memory-safe processing:</strong> Each page renders one at a time at 200 DPI, streams to
+            the offscreen Tesseract worker, and immediately zeroes out the temporary canvas so even 50+ page documents do
+            not exhaust tab memory. You can cancel any job mid-run.
+          </li>
+          <li>
+            <strong>Scan OCR text for PII:</strong> Click <strong>Scan OCR Text for PII</strong> to map recognized email
+            addresses, phone numbers, credit cards, SSNs, IBANs, or custom keywords directly onto the page using word
+            bounding boxes.
+          </li>
+          <li>
+            <strong>Review, pixel-burn, and export:</strong> Approve or dismiss each candidate in the Review Queue, draw
+            any manual boxes needed, and export. On unredacted scanned pages, you can optionally embed an invisible
+            searchable text layer (never applied to redacted pages).
+          </li>
+        </ol>
+
+        <div class="callout callout-amber">
+          <strong>Accuracy Reminder:</strong> Statistical OCR can misread low-resolution or skewed scans. Always verify
+          extracted text and visually inspect every page before sharing redacted files.
+        </div>
+
+        <h2>Related Guides</h2>
+        <ul>
+          <li><a href="./redact-pdf-offline.html">How to Permanently Redact a PDF Offline Without Uploading</a></li>
+          <li><a href="./black-box-vs-pixel-burn.html">Why Drawing Black Boxes on a PDF Does Not Hide Text (Pixel-Burn Explained)</a></li>
+        </ul>
+
+        <h2>Frequently Asked Questions</h2>
+        <div class="faq-item">
+          <h3>Why do standard PII scanners miss scanned PDFs?</h3>
+          <p>
+            Scanned documents are stored as flat images without a PDF text stream. OCR is required first to recognize
+            words and their coordinates before automated PII rules can locate sensitive data.
+          </p>
+        </div>
+        <div class="faq-item">
+          <h3>Does RedactVault download OCR models from a CDN?</h3>
+          <p>
+            No. All Tesseract.js worker scripts, WASM binaries, and English trained data (<code>eng.traineddata.gz</code>)
+            are bundled inside the extension package itself.
+          </p>
+        </div>
+        <div class="faq-item">
+          <h3>Will large 50+ page PDFs crash the browser tab?</h3>
+          <p>
+            RedactVault processes pages sequentially and explicitly releases temporary canvas buffers after every page so
+            memory stays bounded.
+          </p>
+        </div>
+
+        <div class="cta-box">
+          <h2>Run Local WASM OCR &amp; Pixel-Burn Redaction in Chrome</h2>
+          <p>Install RedactVault free on the Chrome Web Store, or unlock Local OCR &amp; unlimited pages for $19 one-time.</p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="https://chromewebstore.google.com/detail/cekdopnibmidpiocgflbfnfnhgjfpnjc" target="_blank" rel="noopener noreferrer">
+              Add to Chrome — Free
+            </a>
+            <a class="btn btn-secondary" href="https://buy.polar.sh/polar_cl_lIBSr0e6HHHTtzcQ6pGY1AvFJ4RJ6MJOkhGN12Q1exH" target="_blank" rel="noopener noreferrer">
+              Unlock Pro — $19 One-Time (Early Bird)
+            </a>
+          </div>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>© 2026 <strong>CM Tools (Chung Ming Chan)</strong> · RedactVault</div>
+      <div class="footer-links">
+        <a href="../index.html">Home</a>
+        <a href="./redact-pdf-offline.html">Redact Offline Guide</a>
+        <a href="./black-box-vs-pixel-burn.html">Pixel-Burn Explained</a>
+        <a href="../privacy-policy.html">Privacy Policy</a>
+        <a href="mailto:chungming619@gmail.com">chungming619@gmail.com</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

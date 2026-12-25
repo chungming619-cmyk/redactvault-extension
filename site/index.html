@@ -5,6 +5,38 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="RedactVault is a 100% local, zero-upload Chrome Extension (MV3) for permanent pixel-burn PDF redaction, offline Tesseract OCR, and PDF merging." />
   <title>RedactVault — 100% Local PDF Redaction, Offline OCR &amp; Merge</title>
+  <link rel="canonical" href="https://redactvault-one.vercel.app/" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "RedactVault",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Chrome",
+    "url": "https://redactvault-one.vercel.app/",
+    "installUrl": "https://chromewebstore.google.com/detail/cekdopnibmidpiocgflbfnfnhgjfpnjc",
+    "description": "100% local, zero-upload Chrome Extension (Manifest V3) for permanent pixel-burn PDF redaction, offline Tesseract OCR, and PDF merging.",
+    "publisher": {
+      "@type": "Organization",
+      "name": "CM Tools (Chung Ming Chan)"
+    },
+    "offers": [
+      {
+        "@type": "Offer",
+        "name": "Free Tier",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      {
+        "@type": "Offer",
+        "name": "RedactVault Pro (Early Bird Lifetime Unlock)",
+        "price": "19",
+        "priceCurrency": "USD",
+        "url": "https://buy.polar.sh/polar_cl_lIBSr0e6HHHTtzcQ6pGY1AvFJ4RJ6MJOkhGN12Q1exH"
+      }
+    ]
+  }
+  </script>
   <style>
     :root {
       color-scheme: light dark;
@@ -218,10 +250,34 @@
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 18px;
     }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
     @media (max-width: 720px) {
-      .grid-2 {
+      .grid-2, .grid-3 {
         grid-template-columns: 1fr;
       }
+    }
+    .guide-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-decoration: none;
+      color: inherit;
+      transition: border-color 0.14s ease, transform 0.14s ease;
+    }
+    .guide-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+    .guide-cta {
+      display: inline-block;
+      margin-top: 14px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
     }
     .card {
       background: var(--surface);
@@ -371,6 +427,7 @@
       <nav class="nav-links" aria-label="Primary navigation">
         <a href="#security">Security</a>
         <a href="#pricing">Pricing</a>
+        <a href="#guides">Guides</a>
         <a href="./privacy-policy.html">Privacy Policy</a>
         <a href="mailto:chungming619@gmail.com">Support</a>
       </nav>
@@ -493,6 +550,36 @@
         </div>
       </div>
     </section>
+
+    <section id="guides" class="section">
+      <div class="container">
+        <h2 class="section-title">Guides &amp; Resources</h2>
+        <p class="section-sub">Practical walkthroughs on offline PDF redaction, pixel-burn security, and local OCR in Chrome.</p>
+        <div class="grid-3">
+          <a class="card guide-card" href="./guides/redact-pdf-offline.html">
+            <div>
+              <h3>How to Redact a PDF Offline Without Uploading</h3>
+              <p>Step-by-step workflow to permanently redact confidential PDFs in Chrome with zero server uploads and automatic metadata stripping.</p>
+            </div>
+            <span class="guide-cta">Read Guide →</span>
+          </a>
+          <a class="card guide-card" href="./guides/black-box-vs-pixel-burn.html">
+            <div>
+              <h3>Why Black Boxes Do Not Hide PDF Text</h3>
+              <p>See why standard black overlay rectangles leak underlying text and how 150–300 DPI pixel-burn makes redactions unrecoverable.</p>
+            </div>
+            <span class="guide-cta">Read Guide →</span>
+          </a>
+          <a class="card guide-card" href="./guides/offline-pdf-ocr-chrome.html">
+            <div>
+              <h3>Local Offline OCR &amp; Scanned PDF Redaction</h3>
+              <p>Run bundled Tesseract.js WASM OCR inside Chrome with zero CDN requests, then detect and pixel-burn PII from scanned pages.</p>
+            </div>
+            <span class="guide-cta">Read Guide →</span>
+          </a>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer>
@@ -500,6 +587,7 @@
       <div>© 2026 <strong>CM Tools (Chung Ming Chan)</strong> · RedactVault</div>
       <div class="footer-links">
         <a href="https://chromewebstore.google.com/detail/cekdopnibmidpiocgflbfnfnhgjfpnjc" target="_blank" rel="noopener noreferrer">Chrome Web Store</a>
+        <a href="#guides">Guides</a>
         <a href="./privacy-policy.html">Privacy Policy</a>
         <a href="https://buy.polar.sh/polar_cl_lIBSr0e6HHHTtzcQ6pGY1AvFJ4RJ6MJOkhGN12Q1exH" target="_blank" rel="noopener noreferrer">Pro Checkout (Polar.sh)</a>
         <a href="mailto:chungming619@gmail.com">chungming619@gmail.com</a>
