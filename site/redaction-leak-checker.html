@@ -1,0 +1,937 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Offline PDF Redaction Leak Checker — Test Hidden Text, PII &amp; Metadata Locally | RedactVault</title>
+  <meta name="description" content="100% client-side PDF redaction leak checker. Test PDFs in your browser RAM for hidden selectable text under black boxes, exposed PII (email, phone, HKID, SSN, cards), metadata, and comments — 0 KB uploaded." />
+  <link rel="canonical" href="https://redactvault-one.vercel.app/redaction-leak-checker.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Free Offline PDF Redaction Leak Checker — Test Hidden Text, PII &amp; Metadata Locally" />
+  <meta property="og:description" content="0 KB uploaded — runs 100% in your browser. Inspect PDFs for selectable text under black rectangles, exposed PII, /Info metadata, and annotations." />
+  <meta property="og:url" content="https://redactvault-one.vercel.app/redaction-leak-checker.html" />
+  <meta property="og:site_name" content="RedactVault" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Free Offline PDF Redaction Leak Checker — Test Hidden Text, PII &amp; Metadata Locally" />
+  <meta name="twitter:description" content="0 KB uploaded — test PDFs locally for hidden text, PII, and metadata leaks." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "RedactVault Offline PDF Redaction Leak Checker",
+        "applicationCategory": "SecurityApplication",
+        "operatingSystem": "Web Browser",
+        "url": "https://redactvault-one.vercel.app/redaction-leak-checker.html",
+        "description": "Free 100% client-side PDF redaction audit tool that detects selectable text under black boxes, exposed PII patterns, /Info metadata, and annotations in browser RAM with zero uploads.",
+        "publisher": {
+          "@type": "Organization",
+          "name": "CM Tools (Chung Ming Chan)"
+        },
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Does this PDF Redaction Leak Checker upload my PDF?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. 0 KB is uploaded. All parsing and scanning run 100% in your browser RAM using locally bundled pdf.js. You can turn off Wi-Fi before dropping a file to verify."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What does the 4-part PDF Leak Audit check?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "It checks (1) extractable text layers and dark/black rectangles overlapping text, (2) local PII exposure (masked Email, Phone, HKID, SSN, and Luhn credit card matches), (3) PDF /Info metadata fields (Author, Creator, Producer, Title, Subject), and (4) annotation and comment counts."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I permanently fix a leaky PDF?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Use RedactVault for Chrome to burn redactions permanently into raster pixels at 150–300 DPI and scrub metadata. Free supports up to 3 pages per PDF, and Pro ($19 one-time lifetime across 5 devices) unlocks unlimited pages, full PII/HKID scanning, and offline OCR."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #F1F5F9;
+      --surface: #FFFFFF;
+      --subtle: #F8FAFC;
+      --ink: #0F172A;
+      --muted: #475569;
+      --subtle-ink: #64748B;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --primary: #1E3A5F;
+      --primary-hover: #152C4A;
+      --primary-ink: #FFFFFF;
+      --green-bg: #D1FAE5;
+      --green-border: #10B981;
+      --green-ink: #065F46;
+      --amber-bg: #FEF3C7;
+      --amber-border: #F59E0B;
+      --amber-ink: #92400E;
+      --red-bg: #FEE2E2;
+      --red-border: #EF4444;
+      --red-ink: #991B1B;
+      --gold-bg: #FEF9C3;
+      --gold-border: #CA8A04;
+      --gold-ink: #854D0E;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0B1120;
+        --surface: #111827;
+        --subtle: #0F172A;
+        --ink: #F1F5F9;
+        --muted: #CBD5E1;
+        --subtle-ink: #94A3B8;
+        --border: #1E293B;
+        --border-strong: #334155;
+        --primary: #3B82F6;
+        --primary-hover: #2563EB;
+        --primary-ink: #FFFFFF;
+        --green-bg: rgba(16, 185, 129, 0.16);
+        --green-border: #059669;
+        --green-ink: #6EE7B7;
+        --amber-bg: rgba(245, 158, 11, 0.16);
+        --amber-border: #D97706;
+        --amber-ink: #FCD34D;
+        --red-bg: rgba(239, 68, 68, 0.18);
+        --red-border: #DC2626;
+        --red-ink: #FCA5A5;
+        --gold-bg: rgba(234, 179, 8, 0.18);
+        --gold-border: #CA8A04;
+        --gold-ink: #FDE047;
+        --shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+      }
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+    a { color: var(--primary); }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px; background: rgba(148, 163, 184, 0.18); padding: 1px 5px; border-radius: 4px;
+    }
+    .container { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+    header { border-bottom: 1px solid var(--border); background: var(--surface); }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; padding: 16px 0; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; text-decoration: none; color: var(--ink); }
+    .brand-name { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+    .brand-sub { font-size: 11px; color: var(--subtle-ink); text-transform: uppercase; letter-spacing: 0.06em; }
+    .nav-links { display: flex; align-items: center; gap: 18px; font-size: 14px; font-weight: 600; flex-wrap: wrap; }
+    .nav-links a { text-decoration: none; color: var(--muted); }
+    .nav-links a:hover { color: var(--ink); }
+
+    main { padding: 34px 0 58px; }
+    .hero-tool { text-align: center; margin-bottom: 26px; }
+    .pill-safe {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 999px;
+      background: var(--green-bg); border: 1px solid var(--green-border); color: var(--green-ink);
+      font-size: 12px; font-weight: 700; letter-spacing: 0.02em;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #10B981; }
+    h1 {
+      margin: 14px auto 10px; max-width: 780px;
+      font-size: clamp(26px, 4.2vw, 36px); line-height: 1.16; letter-spacing: -0.025em;
+    }
+    .hero-sub { margin: 0 auto; max-width: 680px; font-size: 15.5px; color: var(--muted); }
+
+    .dropzone {
+      background: var(--surface);
+      border: 2px dashed var(--border-strong);
+      border-radius: 16px;
+      padding: 34px 24px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+    .dropzone.drag-active {
+      border-color: var(--primary);
+      background: var(--subtle);
+    }
+    .dropzone h2 { margin: 0 0 6px; font-size: 19px; }
+    .dropzone p { margin: 0 0 18px; font-size: 14px; color: var(--muted); }
+    .btn-row { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 11px 20px; border-radius: 8px; font-size: 14px; font-weight: 700;
+      text-decoration: none; border: 1px solid transparent; cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-primary { background: var(--primary); color: var(--primary-ink); }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: var(--surface); color: var(--ink); border-color: var(--border-strong); }
+    .btn-secondary:hover { background: var(--subtle); }
+    .file-meta-bar {
+      margin-top: 14px; font-size: 13px; color: var(--subtle-ink);
+    }
+
+    .status-banner {
+      margin-top: 22px; padding: 16px 20px; border-radius: 12px; font-size: 14px;
+      border: 1px solid;
+    }
+    .status-banner.danger {
+      background: var(--red-bg); border-color: var(--red-border); color: var(--red-ink);
+    }
+    .status-banner.clean {
+      background: var(--green-bg); border-color: var(--green-border); color: var(--green-ink);
+    }
+    .status-banner h3 { margin: 0 0 4px; font-size: 16px; }
+    .status-banner p { margin: 0; }
+
+    .report-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px;
+      margin-top: 18px;
+    }
+    @media (max-width: 720px) { .report-grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    .card-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 10px;
+    }
+    .card-head h3 { margin: 0; font-size: 15.5px; }
+    .badge {
+      display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; border: 1px solid;
+    }
+    .badge-red { background: var(--red-bg); border-color: var(--red-border); color: var(--red-ink); }
+    .badge-amber { background: var(--amber-bg); border-color: var(--amber-border); color: var(--amber-ink); }
+    .badge-green { background: var(--green-bg); border-color: var(--green-border); color: var(--green-ink); }
+
+    .kv-list { margin: 0; padding: 0; list-style: none; font-size: 13.5px; color: var(--muted); }
+    .kv-list li {
+      display: flex; justify-content: space-between; gap: 10px;
+      padding: 6px 0; border-bottom: 1px solid var(--border);
+    }
+    .kv-list li:last-child { border-bottom: none; }
+    .kv-list strong { color: var(--ink); text-align: right; word-break: break-word; }
+
+    .masked-samples {
+      margin-top: 10px; padding: 10px 12px; border-radius: 8px;
+      background: var(--subtle); border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px; color: var(--muted); max-height: 140px; overflow-y: auto;
+    }
+
+    .conversion-panel {
+      margin-top: 20px;
+      background: var(--surface);
+      border: 2px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+    .conversion-panel.pro-highlight {
+      border-color: var(--gold-border);
+    }
+    .conversion-panel h3 { margin: 0 0 8px; font-size: 19px; }
+    .conversion-panel p { margin: 0 0 16px; color: var(--muted); font-size: 14.5px; }
+    .cta-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .trust-strip {
+      margin-top: 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--subtle-ink);
+    }
+
+    .faq-section { margin-top: 38px; }
+    .faq-section h2 { font-size: 22px; margin: 0 0 14px; }
+    .faq-item {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px 20px; margin-bottom: 12px;
+    }
+    .faq-item h3 { margin: 0 0 6px; font-size: 15.5px; }
+    .faq-item p { margin: 0; font-size: 14px; color: var(--muted); }
+
+    footer {
+      border-top: 1px solid var(--border); background: var(--surface);
+      padding: 26px 0; font-size: 13px; color: var(--subtle-ink);
+    }
+    .footer-inner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    .footer-links { display: flex; gap: 18px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="./index.html">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="32" height="32" aria-hidden="true">
+          <defs>
+            <linearGradient id="rv-bg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#1E3A5F"/>
+              <stop offset="100%" stop-color="#0F1E34"/>
+            </linearGradient>
+          </defs>
+          <rect x="4" y="4" width="120" height="120" rx="26" fill="url(#rv-bg)"/>
+          <path d="M64 18 L100 28 C100 62 96 86 64 108 C32 86 28 62 28 28 Z" fill="#F4F7FA" stroke="#B4C6DC" stroke-width="2"/>
+          <rect x="41" y="40" width="34" height="7" rx="3.5" fill="#475569"/>
+          <rect x="35" y="57" width="58" height="16" rx="3" fill="#0B1120"/>
+          <rect x="75" y="61.5" width="12" height="7" rx="1.5" fill="#D99E2E"/>
+          <rect x="41" y="81" width="24" height="7" rx="3.5" fill="#64748B"/>
+          <circle cx="80" cy="84.5" r="6.5" fill="#059669"/>
+        </svg>
+        <div>
+          <div class="brand-name">RedactVault</div>
+          <div class="brand-sub">by CM Tools</div>
+        </div>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="./index.html">Home</a>
+        <a href="./index.html#pricing">Pricing</a>
+        <a href="./index.html#guides">Guides</a>
+        <a href="./privacy-policy.html">Privacy Policy</a>
+        <a href="mailto:chungming619@gmail.com">Support</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <section class="hero-tool">
+        <div class="pill-safe">
+          <span class="dot"></span>
+          0 KB uploaded — runs 100% in your browser; turn off Wi-Fi to verify
+        </div>
+        <h1>Free Offline PDF Redaction Leak Checker</h1>
+        <p class="hero-sub">
+          Verify whether a "redacted" PDF still leaks selectable text under black boxes, exposed PII (Email, Phone, HKID, SSN, Cards), hidden <code>/Info</code> metadata, or comments — entirely inside browser RAM.
+        </p>
+      </section>
+
+      <section id="dropzone" class="dropzone" aria-label="Local PDF file input">
+        <h2>Drop a PDF here to audit locally</h2>
+        <p>Your file never leaves your computer. Powered by locally bundled <code>pdf.js</code>.</p>
+        <div class="btn-row">
+          <button id="btn-pick-file" class="btn btn-primary" type="button">Select Local PDF</button>
+          <button id="btn-load-sample" class="btn btn-secondary" type="button">Load Sample Leaky PDF</button>
+          <input id="pdf-file-input" type="file" accept=".pdf,application/pdf" hidden />
+        </div>
+        <div id="file-meta-bar" class="file-meta-bar">No file scanned yet.</div>
+      </section>
+
+      <div id="audit-results" hidden>
+        <div id="status-banner" class="status-banner">
+          <h3 id="status-title"></h3>
+          <p id="status-desc"></p>
+        </div>
+
+        <div class="report-grid">
+          <article class="card">
+            <div class="card-head">
+              <h3>1. Extractable Text Layer &amp; Page Count</h3>
+              <span id="badge-text" class="badge">—</span>
+            </div>
+            <ul id="list-text" class="kv-list"></ul>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <h3>2. Local PII Exposure Summary</h3>
+              <span id="badge-pii" class="badge">—</span>
+            </div>
+            <ul id="list-pii" class="kv-list"></ul>
+            <div id="masked-samples" class="masked-samples" hidden></div>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <h3>3. PDF Metadata Leak Check (<code>/Info</code>)</h3>
+              <span id="badge-meta" class="badge">—</span>
+            </div>
+            <ul id="list-meta" class="kv-list"></ul>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <h3>4. Annotation / Comment Count</h3>
+              <span id="badge-annots" class="badge">—</span>
+            </div>
+            <ul id="list-annots" class="kv-list"></ul>
+          </article>
+        </div>
+
+        <section id="conversion-panel" class="conversion-panel">
+          <h3 id="cta-headline"></h3>
+          <p id="cta-body"></p>
+          <div class="cta-actions">
+            <a id="cta-cws" class="btn btn-primary" href="https://chromewebstore.google.com/detail/cekdopnibmidpiocgflbfnfnhgjfpnjc" target="_blank" rel="noopener noreferrer">
+              Add RedactVault to Chrome — Free (Up to 3 Pages)
+            </a>
+            <a id="cta-pro" class="btn btn-secondary" href="https://buy.polar.sh/polar_cl_lIBSr0e6HHHTtzcQ6pGY1AvFJ4RJ6MJOkhGN12Q1exH" target="_blank" rel="noopener noreferrer">
+              Unlock RedactVault Pro — $19 One-Time
+            </a>
+          </div>
+          <div class="trust-strip">
+            One-time $19 · Instant Polar license key · 5 devices · 14-day refund · Google Pay / Apple Pay / Alipay / Cards
+          </div>
+        </section>
+      </div>
+
+      <section class="faq-section">
+        <h2>Frequently Asked Questions</h2>
+        <div class="faq-item">
+          <h3>Does this leak checker upload my PDF to any server?</h3>
+          <p>No. <strong>0 KB is uploaded.</strong> All PDF parsing, operator inspection, and PII scanning execute inside your browser's local memory using bundled <code>pdf.js</code>. You can disconnect Wi-Fi before testing.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Why do black boxes fail to hide PDF text?</h3>
+          <p>Drawing a black rectangle or annotation in a normal PDF viewer only covers the text visually. Anyone can select, copy-paste, or search the underlying text stream unless affected pages are flattened via pixel-burn rasterization.</p>
+        </div>
+        <div class="faq-item">
+          <h3>How do I fix leaks found in this report?</h3>
+          <p>Install <a href="./index.html">RedactVault</a> in Chrome to permanently burn redactions into pixels at 150–300 DPI and scrub metadata. Free supports up to 3 pages per PDF; Pro ($19 one-time across 5 devices) unlocks unlimited pages, HKID/PII scanning, and offline OCR.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>© 2026 <strong>CM Tools (Chung Ming Chan)</strong> · RedactVault</div>
+      <div class="footer-links">
+        <a href="./index.html">Home</a>
+        <a href="./guides/black-box-vs-pixel-burn.html">Pixel-Burn Explained</a>
+        <a href="./guides/redact-pdf-without-adobe-subscription.html">No-Subscription Guide</a>
+        <a href="./privacy-policy.html">Privacy Policy</a>
+        <a href="mailto:chungming619@gmail.com">chungming619@gmail.com</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module">
+    import * as pdfjsLib from './vendor/pdf.min.mjs';
+    import { PDFDocument, StandardFonts, rgb } from './vendor/pdf-lib.esm.min.js';
+
+    pdfjsLib.GlobalWorkerOptions.workerSrc = './vendor/pdf.worker.min.mjs';
+
+    const $ = (id) => document.getElementById(id);
+
+    function maskSecret(str) {
+      const s = String(str || '').trim();
+      if (s.length <= 4) return '•'.repeat(Math.max(1, s.length));
+      if (s.includes('@')) {
+        const [u, d] = s.split('@');
+        return `${u.slice(0, 2)}${'•'.repeat(Math.min(5, Math.max(2, u.length - 2)))}@${d}`;
+      }
+      return `${s.slice(0, 2)}${'•'.repeat(Math.min(8, Math.max(3, s.length - 4)))}${s.slice(-2)}`;
+    }
+
+    function luhnCheck(raw) {
+      const d = String(raw || '').replace(/\D/g, '');
+      if (d.length < 13 || d.length > 19 || /^(\d)\1+$/.test(d)) return false;
+      let sum = 0, alt = false;
+      for (let i = d.length - 1; i >= 0; i--) {
+        let n = d.charCodeAt(i) - 48;
+        if (alt) { n *= 2; if (n > 9) n -= 9; }
+        sum += n;
+        alt = !alt;
+      }
+      return sum % 10 === 0;
+    }
+
+    function isValidHkid(raw) {
+      const cleaned = String(raw || '').replace(/[()\s]/g, '').toUpperCase();
+      const m = cleaned.match(/^([A-Z]{1,2})(\d{6})([0-9A])$/);
+      if (!m) return false;
+      const letters = m[1].length === 1 ? ` ${m[1]}` : m[1];
+      const val = (c) => (c === ' ' ? 36 : c.charCodeAt(0) - 55);
+      let sum = val(letters[0]) * 9 + val(letters[1]) * 8;
+      for (let i = 0; i < 6; i++) sum += Number(m[2][i]) * (7 - i);
+      const rem = sum % 11;
+      const check = rem === 0 ? '0' : rem === 1 ? 'A' : String(11 - rem);
+      return check === m[3];
+    }
+
+    function isValidSsn(raw) {
+      const m = String(raw || '').match(/^(\d{3})[-\s]?(\d{2})[-\s]?(\d{4})$/);
+      if (!m) return false;
+      const area = Number(m[1]), grp = Number(m[2]), ser = Number(m[3]);
+      return area !== 0 && area !== 666 && area < 900 && grp !== 0 && ser !== 0;
+    }
+
+    function isDarkColor(args, fn) {
+      if (!args) return false;
+      if (fn === pdfjsLib.OPS.setFillRGBColor) {
+        let [r, g, b] = args;
+        if (r > 1 || g > 1 || b > 1) { r /= 255; g /= 255; b /= 255; }
+        return r < 0.22 && g < 0.22 && b < 0.22;
+      }
+      if (fn === pdfjsLib.OPS.setFillGray) {
+        return Number(args[0]) < 0.22;
+      }
+      if (fn === pdfjsLib.OPS.setFillCMYKColor) {
+        const [, , , k] = args;
+        return Number(k) > 0.78;
+      }
+      return false;
+    }
+
+    function multiplyMat(m1, m2) {
+      return [
+        m1[0] * m2[0] + m1[2] * m2[1],
+        m1[1] * m2[0] + m1[3] * m2[1],
+        m1[0] * m2[2] + m1[2] * m2[3],
+        m1[1] * m2[2] + m1[3] * m2[3],
+        m1[0] * m2[4] + m1[2] * m2[5] + m1[4],
+        m1[1] * m2[4] + m1[3] * m2[5] + m1[5],
+      ];
+    }
+
+    function extractDarkRectsFromOps(opList) {
+      const darkRects = [];
+      const stack = [];
+      let ctm = [1, 0, 0, 1, 0, 0];
+      let fillDark = false;
+      let pendingRects = [];
+
+      const { OPS } = pdfjsLib;
+      for (let i = 0; i < opList.fnArray.length; i++) {
+        const fn = opList.fnArray[i];
+        const args = opList.argsArray[i];
+
+        if (fn === OPS.save) {
+          stack.push({ ctm: [...ctm], fillDark });
+        } else if (fn === OPS.restore) {
+          const prev = stack.pop();
+          if (prev) { ctm = prev.ctm; fillDark = prev.fillDark; }
+          pendingRects = [];
+        } else if (fn === OPS.transform) {
+          ctm = multiplyMat(ctm, args);
+        } else if (fn === OPS.setFillRGBColor || fn === OPS.setFillGray || fn === OPS.setFillCMYKColor) {
+          fillDark = isDarkColor(args, fn);
+        } else if (fn === OPS.rectangle) {
+          const [x, y, w, h] = args;
+          const p1x = ctm[0] * x + ctm[2] * y + ctm[4];
+          const p1y = ctm[1] * x + ctm[3] * y + ctm[5];
+          const p2x = ctm[0] * (x + w) + ctm[2] * (y + h) + ctm[4];
+          const p2y = ctm[1] * (x + w) + ctm[3] * (y + h) + ctm[5];
+          pendingRects.push({
+            x0: Math.min(p1x, p2x),
+            y0: Math.min(p1y, p2y),
+            x1: Math.max(p1x, p2x),
+            y1: Math.max(p1y, p2y),
+          });
+        } else if (fn === OPS.constructPath && Array.isArray(args?.[0])) {
+          // pdf.js may pack sub-ops into constructPath([ops], [coords], [minX, minY, maxX, maxY])
+          const subOps = args[0];
+          const coords = args[1] || [];
+          const minMax = args[2];
+          let ci = 0;
+          let foundRect = false;
+          for (const sub of subOps) {
+            if (sub === OPS.moveTo || sub === OPS.lineTo) ci += 2;
+            else if (sub === OPS.curveTo) ci += 6;
+            else if (sub === OPS.curveTo2 || sub === OPS.curveTo3) ci += 4;
+            else if (sub === OPS.rectangle) {
+              foundRect = true;
+              const x = coords[ci], y = coords[ci + 1], w = coords[ci + 2], h = coords[ci + 3];
+              ci += 4;
+              const p1x = ctm[0] * x + ctm[2] * y + ctm[4];
+              const p1y = ctm[1] * x + ctm[3] * y + ctm[5];
+              const p2x = ctm[0] * (x + w) + ctm[2] * (y + h) + ctm[4];
+              const p2y = ctm[1] * (x + w) + ctm[3] * (y + h) + ctm[5];
+              pendingRects.push({
+                x0: Math.min(p1x, p2x),
+                y0: Math.min(p1y, p2y),
+                x1: Math.max(p1x, p2x),
+                y1: Math.max(p1y, p2y),
+              });
+            }
+          }
+          if (
+            !foundRect &&
+            minMax &&
+            minMax.length === 4 &&
+            subOps.length >= 4 &&
+            subOps.length <= 6 &&
+            subOps.every((op) => op === OPS.moveTo || op === OPS.lineTo || op === OPS.closePath)
+          ) {
+            const [bx0, by0, bx1, by1] = minMax;
+            const p1x = ctm[0] * bx0 + ctm[2] * by0 + ctm[4];
+            const p1y = ctm[1] * bx0 + ctm[3] * by0 + ctm[5];
+            const p2x = ctm[0] * bx1 + ctm[2] * by1 + ctm[4];
+            const p2y = ctm[1] * bx1 + ctm[3] * by1 + ctm[5];
+            pendingRects.push({
+              x0: Math.min(p1x, p2x),
+              y0: Math.min(p1y, p2y),
+              x1: Math.max(p1x, p2x),
+              y1: Math.max(p1y, p2y),
+            });
+          }
+        } else if (fn === OPS.fill || fn === OPS.eoFill || fn === OPS.fillStroke || fn === OPS.eoFillStroke) {
+          if (fillDark && pendingRects.length > 0) {
+            for (const r of pendingRects) {
+              if ((r.x1 - r.x0) >= 8 && (r.y1 - r.y0) >= 4) {
+                darkRects.push(r);
+              }
+            }
+          }
+          pendingRects = [];
+        } else if (fn === OPS.endPath || fn === OPS.stroke || fn === OPS.closeStroke) {
+          pendingRects = [];
+        }
+      }
+      return darkRects;
+    }
+
+    function rectsOverlap(a, b) {
+      return Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) > 2 &&
+             Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0)) > 2;
+    }
+
+    function scanPiiFromText(fullText) {
+      const counts = { email: 0, phone: 0, hkid: 0, ssn: 0, card: 0 };
+      const samples = [];
+      const seen = new Set();
+
+      const addMatches = (type, label, regex, validator = () => true) => {
+        regex.lastIndex = 0;
+        let m;
+        while ((m = regex.exec(fullText)) !== null) {
+          const val = m[0].trim();
+          if (!val || !validator(val)) continue;
+          counts[type]++;
+          const key = `${type}:${val.toLowerCase()}`;
+          if (!seen.has(key) && samples.length < 18) {
+            seen.add(key);
+            samples.push(`${label}: ${maskSecret(val)}`);
+          }
+        }
+      };
+
+      addMatches('email', 'Email', /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,24}\b/g);
+      addMatches('card', 'Card', /(?<!\d)(?:\d[ -]?){13,19}(?!\d)/g, (v) => luhnCheck(v));
+      addMatches('ssn', 'SSN', /(?<!\d)\d{3}[-\s]\d{2}[-\s]\d{4}(?!\d)/g, (v) => isValidSsn(v));
+      addMatches('hkid', 'HKID', /\b[A-Z]{1,2}\d{6}\(?[0-9A]\)?\b/gi, (v) => isValidHkid(v));
+      addMatches(
+        'phone',
+        'Phone',
+        /(?<![\w-]|\d[-.\s])(?:\+\d{1,3}[-.\s]?)?(?:\(\d{2,4}\)|\d{2,4})[-.\s]\d{3,4}[-.\s]\d{3,4}(?![-.\s]\d|\w)|(?<![\w-]|\d[-.\s])\+\d{1,3}[-.\s]\d{7,12}(?![-.\s]\d|\w)/g,
+        (v) => {
+          const digits = v.replace(/\D/g, '');
+          return digits.length >= 7 && digits.length <= 15 && !/^\d{3}-\d{2}-\d{4}$/.test(v);
+        }
+      );
+
+      return { counts, samples };
+    }
+
+    function addKvRow(listEl, label, value) {
+      const li = document.createElement('li');
+      const sp = document.createElement('span');
+      sp.textContent = label;
+      const st = document.createElement('strong');
+      st.textContent = value;
+      li.append(sp, st);
+      listEl.appendChild(li);
+    }
+
+    async function auditPdfBytes(uint8Bytes, fileName) {
+      $('file-meta-bar').textContent = `Auditing "${fileName}" (${(uint8Bytes.byteLength / 1024).toFixed(1)} KB) locally…`;
+
+      const pdfDoc = await pdfjsLib.getDocument({
+        data: uint8Bytes.slice(),
+        isEvalSupported: false,
+        useSystemFonts: false,
+      }).promise;
+
+      try {
+        const numPages = pdfDoc.numPages;
+        let totalChars = 0;
+        let pagesWithText = 0;
+        let darkBoxCount = 0;
+        let overlappingTextCount = 0;
+        let annotationCount = 0;
+        const pageTexts = [];
+
+        for (let i = 1; i <= numPages; i++) {
+          const page = await pdfDoc.getPage(i);
+          const tc = await page.getTextContent();
+          const items = tc.items || [];
+          const joined = items.map((it) => it.str || '').join(' ').trim();
+          totalChars += joined.length;
+          if (joined.length > 0) pagesWithText++;
+          pageTexts.push(joined);
+
+          const opList = await page.getOperatorList();
+          const darkRects = extractDarkRectsFromOps(opList);
+          const annots = await page.getAnnotations();
+          annotationCount += annots.length;
+
+          // Include dark rectangle annotations if any
+          for (const a of annots) {
+            if (Array.isArray(a.rect) && a.rect.length === 4) {
+              const r = {
+                x0: Math.min(a.rect[0], a.rect[2]),
+                y0: Math.min(a.rect[1], a.rect[3]),
+                x1: Math.max(a.rect[0], a.rect[2]),
+                y1: Math.max(a.rect[1], a.rect[3]),
+              };
+              darkRects.push(r);
+            }
+          }
+
+          darkBoxCount += darkRects.length;
+
+          if (darkRects.length > 0 && items.length > 0) {
+            for (const item of items) {
+              if (!item.str || !item.str.trim() || !Array.isArray(item.transform)) continue;
+              const tx = item.transform[4];
+              const ty = item.transform[5];
+              const tw = Math.max(4, item.width || 20);
+              const th = Math.max(6, Math.abs(item.height || item.transform[3] || 10));
+              const tBox = { x0: tx, y0: ty - th * 0.2, x1: tx + tw, y1: ty + th * 0.9 };
+              if (darkRects.some((dr) => rectsOverlap(dr, tBox))) {
+                overlappingTextCount++;
+              }
+            }
+          }
+
+          page.cleanup?.();
+        }
+
+        const pii = scanPiiFromText(pageTexts.join('\n'));
+        const meta = await pdfDoc.getMetadata().catch(() => ({ info: {}, metadata: null }));
+        const info = meta?.info || {};
+        const metaFields = ['Author', 'Creator', 'Producer', 'Title', 'Subject'];
+        const leakedMeta = [];
+        for (const k of metaFields) {
+          if (typeof info[k] === 'string' && info[k].trim().length > 0) {
+            leakedMeta.push({ key: k, value: info[k].trim() });
+          }
+        }
+        const hasXmp = Boolean(meta?.metadata && typeof meta.metadata.getAll === 'function' && Object.keys(meta.metadata.getAll() || {}).length > 0);
+
+        renderReport({
+          fileName,
+          fileSizeKb: (uint8Bytes.byteLength / 1024).toFixed(1),
+          numPages,
+          totalChars,
+          pagesWithText,
+          darkBoxCount,
+          overlappingTextCount,
+          pii,
+          leakedMeta,
+          hasXmp,
+          annotationCount,
+        });
+      } finally {
+        await pdfDoc.destroy();
+      }
+    }
+
+    function renderReport(r) {
+      $('audit-results').hidden = false;
+      $('file-meta-bar').textContent = `Audited "${r.fileName}" (${r.fileSizeKb} KB, ${r.numPages} page${r.numPages === 1 ? '' : 's'}) locally — 0 KB uploaded.`;
+
+      const totalPii = r.pii.counts.email + r.pii.counts.phone + r.pii.counts.hkid + r.pii.counts.ssn + r.pii.counts.card;
+      const piiTypesPresent = Object.values(r.pii.counts).filter((n) => n > 0).length;
+      const hasMetaLeaks = r.leakedMeta.length > 0 || r.hasXmp;
+      const hasAnyLeak = r.totalChars > 0 || hasMetaLeaks || r.annotationCount > 0;
+
+      // Status banner
+      const banner = $('status-banner');
+      if (hasAnyLeak) {
+        banner.className = 'status-banner danger';
+        $('status-title').textContent = r.overlappingTextCount > 0
+          ? 'CRITICAL LEAK: Selectable text detected underneath black boxes'
+          : 'Leak Risk Detected: Extractable text, metadata, or annotations found';
+        $('status-desc').textContent =
+          'Hidden text or metadata detected — black boxes can be copy-pasted. Burn redactions permanently into pixels with RedactVault (Free for up to 3 pages).';
+      } else {
+        banner.className = 'status-banner clean';
+        $('status-title').textContent = 'Clean: Zero extractable text, metadata, or annotations detected';
+        $('status-desc').textContent =
+          'This PDF contains no extractable text layer, no /Info metadata leaks, and no annotations.';
+      }
+
+      // 1. Extractable Text Layer & Page Count
+      const listText = $('list-text');
+      listText.replaceChildren();
+      addKvRow(listText, 'Total pages', String(r.numPages));
+      addKvRow(listText, 'Pages with selectable text', `${r.pagesWithText} / ${r.numPages}`);
+      addKvRow(listText, 'Extractable characters', r.totalChars.toLocaleString());
+      addKvRow(listText, 'Dark/black boxes detected', String(r.darkBoxCount));
+      addKvRow(listText, 'Text spans under dark boxes', String(r.overlappingTextCount));
+      $('badge-text').className = `badge ${r.overlappingTextCount > 0 ? 'badge-red' : r.totalChars > 0 ? 'badge-amber' : 'badge-green'}`;
+      $('badge-text').textContent = r.overlappingTextCount > 0 ? 'Overlay Leak' : r.totalChars > 0 ? 'Selectable Text' : '0 Chars';
+
+      // 2. Local PII Exposure Summary
+      const listPii = $('list-pii');
+      listPii.replaceChildren();
+      addKvRow(listPii, 'Email addresses', String(r.pii.counts.email));
+      addKvRow(listPii, 'Phone numbers', String(r.pii.counts.phone));
+      addKvRow(listPii, 'HKID patterns', String(r.pii.counts.hkid));
+      addKvRow(listPii, 'US SSN / Luhn Cards', `${r.pii.counts.ssn} / ${r.pii.counts.card}`);
+      $('badge-pii').className = `badge ${totalPii > 0 ? 'badge-red' : 'badge-green'}`;
+      $('badge-pii').textContent = totalPii > 0 ? `${totalPii} PII Hit${totalPii === 1 ? '' : 's'}` : '0 PII Hits';
+
+      const samplesBox = $('masked-samples');
+      if (r.pii.samples.length > 0) {
+        samplesBox.hidden = false;
+        samplesBox.textContent = `Masked previews (raw values hidden):\n${r.pii.samples.join('\n')}`;
+      } else {
+        samplesBox.hidden = true;
+      }
+
+      // 3. Metadata Leak Check
+      const listMeta = $('list-meta');
+      listMeta.replaceChildren();
+      if (r.leakedMeta.length === 0 && !r.hasXmp) {
+        addKvRow(listMeta, '/Info & XMP metadata', 'Clean (0 fields)');
+      } else {
+        for (const m of r.leakedMeta) {
+          addKvRow(listMeta, m.key, m.value.slice(0, 48));
+        }
+        if (r.hasXmp) addKvRow(listMeta, 'XMP Metadata Stream', 'Present');
+      }
+      $('badge-meta').className = `badge ${hasMetaLeaks ? 'badge-amber' : 'badge-green'}`;
+      $('badge-meta').textContent = hasMetaLeaks ? `${r.leakedMeta.length + (r.hasXmp ? 1 : 0)} Exposed` : 'Clean';
+
+      // 4. Annotation / Comment Count
+      const listAnnots = $('list-annots');
+      listAnnots.replaceChildren();
+      addKvRow(listAnnots, 'Annotations / Comments', String(r.annotationCount));
+      addKvRow(listAnnots, 'Risk note', r.annotationCount > 0 ? 'Annotations can be hidden or edited' : 'No annotations found');
+      $('badge-annots').className = `badge ${r.annotationCount > 0 ? 'badge-amber' : 'badge-green'}`;
+      $('badge-annots').textContent = r.annotationCount > 0 ? `${r.annotationCount} Found` : '0 Found';
+
+      // Dynamic Conversion CTA
+      const convPanel = $('conversion-panel');
+      const highlightPro = r.numPages > 3 || r.pii.counts.hkid > 0 || piiTypesPresent >= 2;
+      convPanel.classList.toggle('pro-highlight', highlightPro);
+
+      if (highlightPro) {
+        $('cta-headline').textContent = `Your file has ${r.numPages} page${r.numPages === 1 ? '' : 's'}${r.pii.counts.hkid > 0 ? ' and HKID/PII matches' : ''} — Burn Leaks Permanently`;
+        $('cta-body').textContent =
+          `Your file has ${r.numPages} pages. Unlock RedactVault Pro — $19 one-time lifetime (5 devices, unlimited pages, HKID/PII scanner, offline OCR) vs $29–$49/mo cloud subscriptions.`;
+        $('cta-pro').className = 'btn btn-primary';
+        $('cta-cws').className = 'btn btn-secondary';
+      } else if (hasAnyLeak) {
+        $('cta-headline').textContent = 'Fix These Leaks 100% Locally in Chrome';
+        $('cta-body').textContent =
+          'Hidden text or metadata detected — black boxes can be copy-pasted. Burn redactions permanently into pixels with RedactVault (Free for up to 3 pages).';
+        $('cta-cws').className = 'btn btn-primary';
+        $('cta-pro').className = 'btn btn-secondary';
+      } else {
+        $('cta-headline').textContent = 'Need to Redact or Merge More PDFs Offline?';
+        $('cta-body').textContent =
+          'RedactVault runs 100% inside Chrome with pixel-burn redaction, bundled offline OCR, and automatic post-export verification.';
+        $('cta-cws').className = 'btn btn-primary';
+        $('cta-pro').className = 'btn btn-secondary';
+      }
+    }
+
+    async function generateSampleLeakyPdf() {
+      const doc = await PDFDocument.create();
+      const font = await doc.embedFont(StandardFonts.Helvetica);
+      const bold = await doc.embedFont(StandardFonts.HelveticaBold);
+
+      doc.setTitle('Sample Confidential HR & Legal Audit (Synthetic)');
+      doc.setAuthor('Jordan Lee (Sample Metadata Leak)');
+      doc.setSubject('Demo Black-Box Redaction Failure');
+      doc.setCreator('In-Browser Synthetic Fixture');
+      doc.setProducer('pdf-lib Local Generator');
+
+      const p1 = doc.addPage([612, 792]);
+      p1.drawText('SYNTHETIC SAMPLE: WHY BLACK BOXES LEAK TEXT', { x: 56, y: 720, size: 15, font: bold, color: rgb(0.08, 0.08, 0.1) });
+      p1.drawText('Below is fake PII "covered" by a black rectangle — still selectable underneath:', { x: 56, y: 686, size: 11, font, color: rgb(0.25, 0.25, 0.3) });
+
+      // Draw fake PII text FIRST
+      p1.drawText('Email: audit.demo@example.com', { x: 56, y: 640, size: 12, font, color: rgb(0.1, 0.1, 0.12) });
+      p1.drawText('Phone: +852 5550 1234', { x: 56, y: 612, size: 12, font, color: rgb(0.1, 0.1, 0.12) });
+      p1.drawText('HKID: A123456(3)', { x: 56, y: 584, size: 12, font, color: rgb(0.1, 0.1, 0.12) });
+
+      // Paint black rectangles ON TOP without flattening (classic leaky redaction mistake)
+      p1.drawRectangle({ x: 96, y: 634, width: 220, height: 18, color: rgb(0, 0, 0) });
+      p1.drawRectangle({ x: 102, y: 606, width: 165, height: 18, color: rgb(0, 0, 0) });
+      p1.drawRectangle({ x: 94, y: 578, width: 125, height: 18, color: rgb(0, 0, 0) });
+
+      return doc.save();
+    }
+
+    async function handleFile(file) {
+      if (!file) return;
+      if (!file.name.toLowerCase().endsWith('.pdf') && file.type !== 'application/pdf') {
+        $('file-meta-bar').textContent = `Please select a valid PDF file (got "${file.name}").`;
+        return;
+      }
+      try {
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        await auditPdfBytes(bytes, file.name);
+      } catch (err) {
+        $('file-meta-bar').textContent = `Could not parse "${file.name}": ${String(err?.message || err)}`;
+      }
+    }
+
+    $('btn-pick-file').addEventListener('click', () => {
+      $('pdf-file-input').value = '';
+      $('pdf-file-input').click();
+    });
+
+    $('pdf-file-input').addEventListener('change', (e) => handleFile(e.target.files?.[0]));
+
+    $('btn-load-sample').addEventListener('click', async () => {
+      const btn = $('btn-load-sample');
+      btn.disabled = true;
+      btn.textContent = 'Generating Sample…';
+      try {
+        const bytes = await generateSampleLeakyPdf();
+        await auditPdfBytes(bytes, 'sample-leaky-redaction.pdf');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Load Sample Leaky PDF';
+      }
+    });
+
+    const dz = $('dropzone');
+    dz.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dz.classList.add('drag-active');
+    });
+    dz.addEventListener('dragleave', () => dz.classList.remove('drag-active'));
+    dz.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dz.classList.remove('drag-active');
+      const file = e.dataTransfer?.files?.[0];
+      if (file) handleFile(file);
+    });
+  </script>
+</body>
+</html>

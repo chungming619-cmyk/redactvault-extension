@@ -421,6 +421,36 @@
       padding: 1px 5px;
       border-radius: 4px;
     }
+    .tool-callout {
+      margin: 0 auto 8px;
+      padding: 18px 22px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .tool-callout-text h2 {
+      margin: 0 0 3px;
+      font-size: 16.5px;
+    }
+    .tool-callout-text p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .trust-strip {
+      margin-top: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--subtle-ink);
+      text-align: center;
+      line-height: 1.45;
+    }
     footer {
       margin-top: 48px;
       border-top: 1px solid var(--border);
@@ -468,6 +498,7 @@
         </div>
       </a>
       <nav class="nav-links" aria-label="Primary navigation">
+        <a href="./redaction-leak-checker.html">Leak Checker</a>
         <a href="#security">Security</a>
         <a href="#pricing">Pricing</a>
         <a href="#guides">Guides</a>
@@ -497,6 +528,18 @@
         <p class="hero-meta">
           Minimal permissions: <code>offscreen</code> &amp; <code>storage</code> only · No <code>&lt;all_urls&gt;</code> · No <code>tabs</code> · No tracking · No subscriptions
         </p>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:0;padding-bottom:14px;">
+      <div class="container">
+        <div class="tool-callout">
+          <div class="tool-callout-text">
+            <h2>Free Offline Tool: PDF Redaction Leak Checker <span class="badge badge-green">0 KB Uploaded</span></h2>
+            <p>Test any PDF in browser RAM for selectable text under black boxes, exposed PII (Email, Phone, HKID, SSN), and <code>/Info</code> metadata leaks.</p>
+          </div>
+          <a class="btn btn-primary" href="./redaction-leak-checker.html">Run Free Leak Check →</a>
+        </div>
       </div>
     </section>
 
@@ -584,6 +627,9 @@
             <a class="btn btn-primary" href="https://buy.polar.sh/polar_cl_lIBSr0e6HHHTtzcQ6pGY1AvFJ4RJ6MJOkhGN12Q1exH" target="_blank" rel="noopener noreferrer">
               Buy Pro License via Polar.sh ↗
             </a>
+            <div class="trust-strip">
+              One-time $19 · Instant Polar license key · 5 devices · 14-day refund · Google Pay / Apple Pay / Alipay / Cards
+            </div>
           </div>
         </div>
 
