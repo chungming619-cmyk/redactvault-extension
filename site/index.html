@@ -280,6 +280,48 @@
       font-weight: 700;
       color: var(--primary);
     }
+    .compare-box {
+      margin-top: 26px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    .compare-box h3 {
+      margin: 0 0 6px;
+      font-size: 18px;
+      letter-spacing: -0.01em;
+    }
+    .compare-sub {
+      margin: 0 0 16px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .table-wrap {
+      overflow-x: auto;
+    }
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    .compare-table th, .compare-table td {
+      text-align: left;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .compare-table th {
+      background: var(--subtle);
+      color: var(--ink);
+      font-weight: 700;
+    }
+    .compare-table td.col-pro, .compare-table th.col-pro {
+      background: var(--green-bg);
+      color: var(--green-ink);
+      font-weight: 600;
+    }
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -545,6 +587,55 @@
           </div>
         </div>
 
+        <div class="compare-box">
+          <h3>Why Pay Once Instead of $29–$49/mo?</h3>
+          <p class="compare-sub">Compare zero-upload local redaction in Chrome against recurring cloud PDF redaction subscriptions.</p>
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>Comparison</th>
+                  <th>RedactVault Free</th>
+                  <th class="col-pro">RedactVault Pro</th>
+                  <th>Typical Cloud PDF Redactors</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Price</strong></td>
+                  <td>$0 forever (up to 3 pages/PDF)</td>
+                  <td class="col-pro">$19 one-time lifetime (Early Bird)</td>
+                  <td>$29–$49 / month recurring</td>
+                </tr>
+                <tr>
+                  <td><strong>Document Upload</strong></td>
+                  <td>Zero upload (100% local)</td>
+                  <td class="col-pro">Zero upload (100% local)</td>
+                  <td>Cloud upload required</td>
+                </tr>
+                <tr>
+                  <td><strong>Redaction Security</strong></td>
+                  <td>Pixel-burn + Verify check</td>
+                  <td class="col-pro">Pixel-burn (up to 300 DPI) + Verify</td>
+                  <td>Server-side processing</td>
+                </tr>
+                <tr>
+                  <td><strong>Offline OCR &amp; Merge</strong></td>
+                  <td>Manual redaction + basic PII</td>
+                  <td class="col-pro">Bundled local WASM OCR + merge</td>
+                  <td>Cloud OCR / per-seat limits</td>
+                </tr>
+                <tr>
+                  <td><strong>Devices &amp; Activation</strong></td>
+                  <td>Instant install, no account</td>
+                  <td class="col-pro">5 devices · instant Polar license key</td>
+                  <td>Per-seat monthly billing</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
         <div class="disclaimer">
           <strong>Compliance Notice:</strong> Automated PII scanning uses deterministic pattern matching and may miss
           sensitive values or flag benign text. Always review every candidate and visually inspect exported documents before sharing.
@@ -557,6 +648,20 @@
         <h2 class="section-title">Guides &amp; Resources</h2>
         <p class="section-sub">Practical walkthroughs on offline PDF redaction, pixel-burn security, and local OCR in Chrome.</p>
         <div class="grid-3">
+          <a class="card guide-card" href="./guides/redact-pdf-without-adobe-subscription.html">
+            <div>
+              <h3>Redact PDF Offline Without an Adobe Subscription</h3>
+              <p>Compare RedactVault ($19 one-time, 5 devices) against Adobe Acrobat Pro, SafeRedact ($29/mo), and Redactable ($49/mo).</p>
+            </div>
+            <span class="guide-cta">Read Guide →</span>
+          </a>
+          <a class="card guide-card" href="./guides/saferedact-offline-alternative.html">
+            <div>
+              <h3>100% Offline Alternative to Cloud PDF Redactors</h3>
+              <p>Why legal, HR, finance, and healthcare teams avoid cloud uploads—and how pixel-burn beats reversible black boxes.</p>
+            </div>
+            <span class="guide-cta">Read Guide →</span>
+          </a>
           <a class="card guide-card" href="./guides/redact-pdf-offline.html">
             <div>
               <h3>How to Redact a PDF Offline Without Uploading</h3>
