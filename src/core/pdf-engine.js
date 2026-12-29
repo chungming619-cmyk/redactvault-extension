@@ -470,3 +470,99 @@ export async function exportRedactedPdf(pages, filesMap, options = {}) {
     metadataStripped: stripMetadata,
   };
 }
+
+/**
+ * Generates a synthetic 2-page NDA / Employment contract PDF in memory for instant 5-second onboarding.
+ * Contains strictly fake PII (email, phone, fake HKID) and sample /Info metadata.
+ */
+export async function buildSampleContractPdfBytes() {
+  const doc = await PDFDocument.create();
+  doc.setTitle('Sample Employment & NDA Contract (Synthetic)');
+  doc.setAuthor('Jordan Lee (Synthetic Sample)');
+  doc.setSubject('5-Second Pixel-Burn Redaction Test');
+  doc.setCreator('RedactVault Local Sample Generator');
+
+  const fontBold = await doc.embedFont(StandardFonts.HelveticaBold);
+  const fontReg = await doc.embedFont(StandardFonts.Helvetica);
+
+  // Page 1
+  const p1 = doc.addPage([612, 792]);
+  p1.drawText('CONFIDENTIAL EMPLOYMENT & NDA CONTRACT', {
+    x: 56,
+    y: 726,
+    size: 16,
+    font: fontBold,
+    color: rgb(0.08, 0.14, 0.24),
+  });
+  p1.drawText('Synthetic 2-Page Sample Document — Zero Real Personal Data', {
+    x: 56,
+    y: 704,
+    size: 10,
+    font: fontReg,
+    color: rgb(0.38, 0.44, 0.52),
+  });
+
+  const p1Lines = [
+    '1. Parties & Onboarding Verification',
+    'Contractor Name: Jordan Lee',
+    'Primary Email: jordan.lee@acme-legal.example',
+    'Direct Phone: +1 (415) 555-0194',
+    'HKID Reference: A123456(3)',
+    '',
+    '2. Confidentiality Obligations',
+    'The Contractor agrees not to disclose proprietary records, compensation terms,',
+    'or personal identifiers to any external third party or cloud document service.',
+    '',
+    '3. Try RedactVault Pixel-Burn in 5 Seconds:',
+    '  Step A: Click "Scan PII" in the right panel (or draw boxes on any line above).',
+    '  Step B: Approve the highlighted candidates.',
+    '  Step C: Click "Burn & Export PDF" to permanently flatten text into pixels.',
+  ];
+  let y = 656;
+  for (const line of p1Lines) {
+    if (line) {
+      p1.drawText(line, {
+        x: 56,
+        y,
+        size: line.startsWith('1.') || line.startsWith('2.') || line.startsWith('3.') ? 12 : 11,
+        font: line.startsWith('1.') || line.startsWith('2.') || line.startsWith('3.') ? fontBold : fontReg,
+        color: rgb(0.1, 0.12, 0.16),
+      });
+    }
+    y -= 24;
+  }
+
+  // Page 2
+  const p2 = doc.addPage([612, 792]);
+  p2.drawText('APPENDIX A — PAYROLL & EMERGENCY CONTACT (SYNTHETIC)', {
+    x: 56,
+    y: 726,
+    size: 14,
+    font: fontBold,
+    color: rgb(0.08, 0.14, 0.24),
+  });
+  const p2Lines = [
+    'Payroll Audit Contact: payroll-audit@acme-legal.example',
+    'Emergency Hotline: +852 5550 1234',
+    'Secondary Email: compliance-test@acme-legal.example',
+    '',
+    'Every redacted page is rasterized at 150-300 DPI and re-verified with pdf.js',
+    'so zero selectable text or /Info metadata survives in the exported PDF.',
+  ];
+  let y2 = 674;
+  for (const line of p2Lines) {
+    if (line) {
+      p2.drawText(line, {
+        x: 56,
+        y: y2,
+        size: 11,
+        font: fontReg,
+        color: rgb(0.1, 0.12, 0.16),
+      });
+    }
+    y2 -= 24;
+  }
+
+  return await doc.save({ useObjectStreams: false });
+}
+

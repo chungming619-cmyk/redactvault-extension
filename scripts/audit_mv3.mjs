@@ -9,6 +9,7 @@ const isDevCheck = process.env.REDACTVAULT_DEV === '1';
 const ALLOWED_URL_PATTERNS = [
   /^https:\/\/api\.polar\.sh\/v1\/customer-portal\/license-keys/,
   /^https:\/\/buy\.polar\.sh\/polar_cl_lIBSr0e6HHHTtzcQ6pGY1AvFJ4RJ6MJOkhGN12Q1exH$/,
+  /^https:\/\/buy\.polar\.sh\/polar_cl_Ow1gvMINa9SfptpI7T1bsluZEfSXtadwJJ7Hg2hqT7N$/,
   /^https:\/\/github\.com\//,
   /^https?:\/\/www\.w3\.org\//,
   /^https?:\/\/www\.xfa\.org\//,

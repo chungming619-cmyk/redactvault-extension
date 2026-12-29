@@ -123,6 +123,7 @@
               </p>
               <div class="dropzone-actions">
                 <button id="btn-drop-browse" class="btn btn-primary btn-lg" type="button">Select Local Files</button>
+                <button id="btn-load-sample" class="btn btn-secondary btn-lg" type="button">No PDF handy? Load Sample Contract (Test Pixel-Burn in 5s)</button>
               </div>
               <div class="dropzone-meta">
                 <span>Supports PDF, PNG, JPG, WebP</span>
@@ -374,6 +375,11 @@
       <div class="modal-body">
         <div id="license-limit-reason" class="compliance-banner" hidden></div>
 
+        <div class="pro-value-bar">
+          <div class="pro-value-copy">RedactVault Pro — <strong>$19 one-time lifetime</strong> (vs $29–$49/mo cloud redactors)</div>
+          <span class="badge badge-gold">Launch offer: Use code LAUNCH20 at checkout for 20% off ($15.20)</span>
+        </div>
+
         <div class="tier-grid">
           <div class="tier-box">
             <div class="tier-name">Free</div>
@@ -426,11 +432,21 @@
           </p>
         </div>
       </div>
-      <div class="modal-footer">
-        <a id="link-polar-checkout" href="https://buy.polar.sh/polar_cl_lIBSr0e6HHHTtzcQ6pGY1AvFJ4RJ6MJOkhGN12Q1exH" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
-          Get Pro License ($19 one-time lifetime unlock) ↗
-        </a>
-        <button class="btn btn-ghost" data-close-modal="modal-license" type="button">Close</button>
+      <div class="modal-footer modal-footer-upgrade">
+        <div class="upgrade-cta-stack">
+          <div class="upgrade-cta-row">
+            <a id="link-polar-checkout" href="https://buy.polar.sh/polar_cl_lIBSr0e6HHHTtzcQ6pGY1AvFJ4RJ6MJOkhGN12Q1exH" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+              Get Pro License ($19 one-time lifetime unlock) ↗
+            </a>
+            <button class="btn btn-ghost" data-close-modal="modal-license" type="button">Close</button>
+          </div>
+          <div class="upgrade-trust-strip">
+            One-time payment · Instant Polar license key · 5 devices · 14-day refund · Google Pay / Apple Pay / Alipay / Cards
+          </div>
+          <a id="link-bundle-upsell" href="https://buy.polar.sh/polar_cl_Ow1gvMINa9SfptpI7T1bsluZEfSXtadwJJ7Hg2hqT7N" target="_blank" rel="noopener noreferrer" class="bundle-upsell-link">
+            Or get RedactVault Pro + FrameOCR Pro together for $29 one-time (Save $5) ↗
+          </a>
+        </div>
       </div>
     </div>
   </div>

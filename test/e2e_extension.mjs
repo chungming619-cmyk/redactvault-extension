@@ -239,17 +239,46 @@ async function main() {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.screenshot({ path: path.join(OUT_DIR, '01-workbench-empty-light.png') });
 
-    // --- Scenario 1: Free Tier 3-page limit modal ---
+    // --- Scenario 0: 5-Second Sample Contract Onboarding ---
+    await page.click('#btn-load-sample');
+    await page.waitForSelector('#page-stage-wrap:not([hidden])');
+    await waitForPredicate(page, () => document.getElementById('page-count-badge').textContent === '2');
+    await page.click('[data-tab="scan"]');
+    await page.click('#btn-run-scan');
+    await waitForPredicate(page, () => !document.getElementById('tab-pending-badge').hidden);
+    const samplePending = await page.textContent('#pending-count-pill');
+    assert.ok(samplePending.includes('unreviewed') && !samplePending.startsWith('0'), `Expected PII hits on sample contract, got: ${samplePending}`);
+    await page.click('#btn-clear-all');
+    await page.waitForSelector('#dropzone-empty:not([hidden])');
+    console.log('  PASS: 5-second Sample Contract button loads 2-page PDF and detects synthetic PII');
+
+    // --- Scenario 1: Free Tier 3-page limit modal + conversion copy ---
     await page.setInputFiles('#file-input', path.join(FIXTURES, 'synthetic-5page.pdf'));
     await page.waitForSelector('#page-stage-wrap:not([hidden])');
     await waitForPredicate(page, () => document.getElementById('page-count-badge').textContent === '5');
     await page.click('[data-tab="export"]');
     await page.click('#btn-export-pdf');
     await page.waitForSelector('#modal-license:not([hidden])');
+    const limitTitle = await page.textContent('#modal-license-title');
+    assert.ok(limitTitle.includes('Unlock all 5 pages'), `Expected contextual headline, got: ${limitTitle}`);
     const limitMsg = await page.textContent('#license-limit-reason');
     assert.ok(limitMsg.includes('3 pages'), `Expected Free limit message, got: ${limitMsg}`);
+    const modalBody = await page.textContent('#modal-license');
+    assert.ok(modalBody.includes('LAUNCH20') && modalBody.includes('$15.20'), 'Expected LAUNCH20 promo badge');
+    assert.ok(
+      modalBody.includes('One-time payment · Instant Polar license key · 5 devices · 14-day refund · Google Pay / Apple Pay / Alipay / Cards'),
+      'Expected trust strip below checkout button'
+    );
+    assert.equal(
+      await page.getAttribute('#link-bundle-upsell', 'href'),
+      'https://buy.polar.sh/polar_cl_Ow1gvMINa9SfptpI7T1bsluZEfSXtadwJJ7Hg2hqT7N'
+    );
+    assert.equal(
+      await page.getAttribute('#link-polar-checkout', 'href'),
+      'https://buy.polar.sh/polar_cl_lIBSr0e6HHHTtzcQ6pGY1AvFJ4RJ6MJOkhGN12Q1exH'
+    );
     await page.click('[data-close-modal="modal-license"]');
-    console.log('  PASS: Free tier blocks >3-page PDF export with upgrade modal');
+    console.log('  PASS: Free tier blocks >3-page PDF export with polished upgrade modal');
 
     // --- Scenario 2: Free Tier OCR lock modal ---
     await page.click('[data-tab="ocr"]');

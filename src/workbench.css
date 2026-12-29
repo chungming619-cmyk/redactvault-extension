@@ -635,6 +635,10 @@ code {
 }
 
 .dropzone-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
   margin-bottom: 14px;
 }
 
@@ -1355,3 +1359,58 @@ code {
 .mt-6 { margin-top: 6px; }
 .mt-8 { margin-top: 8px; }
 .mt-10 { margin-top: 10px; }
+
+.pro-value-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  border-radius: 8px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-strong);
+}
+
+.pro-value-copy {
+  font-size: 12px;
+  color: var(--text-primary);
+}
+
+.modal-footer-upgrade {
+  justify-content: stretch;
+}
+
+.upgrade-cta-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.upgrade-cta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.upgrade-trust-strip {
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.bundle-upsell-link {
+  font-size: 12px;
+  font-weight: 600;
+  color: #B45309;
+  text-decoration: none;
+}
+
+.bundle-upsell-link:hover {
+  text-decoration: underline;
+}
+
