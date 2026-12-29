@@ -264,7 +264,11 @@ async function main() {
     const limitMsg = await page.textContent('#license-limit-reason');
     assert.ok(limitMsg.includes('3 pages'), `Expected Free limit message, got: ${limitMsg}`);
     const modalBody = await page.textContent('#modal-license');
-    assert.ok(modalBody.includes('LAUNCH20') && modalBody.includes('$15.20'), 'Expected LAUNCH20 promo badge');
+    assert.ok(
+      modalBody.includes('$8 Early Bird one-time (reg. $19)') && !modalBody.includes('LAUNCH20'),
+      'Expected $8 Early Bird pricing without LAUNCH20 promo code'
+    );
+    assert.ok(modalBody.includes('$12 one-time (Save $4 vs $16 separate)'), 'Expected $12 Bundle upsell copy');
     assert.ok(
       modalBody.includes('One-time payment · Instant Polar license key · 5 devices · 14-day refund · Google Pay / Apple Pay / Alipay / Cards'),
       'Expected trust strip below checkout button'

@@ -59,7 +59,7 @@
             "name": "How do I permanently fix a leaky PDF?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Use RedactVault for Chrome to burn redactions permanently into raster pixels at 150–300 DPI and scrub metadata. Free supports up to 3 pages per PDF, and Pro ($19 one-time lifetime across 5 devices) unlocks unlimited pages, full PII/HKID scanning, and offline OCR."
+              "text": "Use RedactVault for Chrome to burn redactions permanently into raster pixels at 150–300 DPI and scrub metadata. Free supports up to 3 pages per PDF, and Pro ($8 Early Bird one-time, reg. $19, across 5 devices) unlocks unlimited pages, full PII/HKID scanning, and offline OCR."
             }
           }
         ]
@@ -394,11 +394,11 @@
               Add RedactVault to Chrome — Free (Up to 3 Pages)
             </a>
             <a id="cta-pro" class="btn btn-secondary" href="https://buy.polar.sh/polar_cl_lIBSr0e6HHHTtzcQ6pGY1AvFJ4RJ6MJOkhGN12Q1exH" target="_blank" rel="noopener noreferrer">
-              Unlock RedactVault Pro — $19 One-Time
+              Unlock RedactVault Pro — $8 Early Bird (reg. $19)
             </a>
           </div>
           <div class="trust-strip">
-            One-time $19 · Instant Polar license key · 5 devices · 14-day refund · Google Pay / Apple Pay / Alipay / Cards
+            $8 Early Bird (reg. $19) · Instant Polar license key · 5 devices · 14-day refund · Google Pay / Apple Pay / Alipay / Cards
           </div>
         </section>
       </div>
@@ -415,7 +415,7 @@
         </div>
         <div class="faq-item">
           <h3>How do I fix leaks found in this report?</h3>
-          <p>Install <a href="./index.html">RedactVault</a> in Chrome to permanently burn redactions into pixels at 150–300 DPI and scrub metadata. Free supports up to 3 pages per PDF; Pro ($19 one-time across 5 devices) unlocks unlimited pages, HKID/PII scanning, and offline OCR.</p>
+          <p>Install <a href="./index.html">RedactVault</a> in Chrome to permanently burn redactions into pixels at 150–300 DPI and scrub metadata. Free supports up to 3 pages per PDF; Pro ($8 Early Bird one-time, reg. $19, across 5 devices) unlocks unlimited pages, HKID/PII scanning, and offline OCR.</p>
         </div>
       </section>
     </div>
@@ -840,7 +840,7 @@
       if (highlightPro) {
         $('cta-headline').textContent = `Your file has ${r.numPages} page${r.numPages === 1 ? '' : 's'}${r.pii.counts.hkid > 0 ? ' and HKID/PII matches' : ''} — Burn Leaks Permanently`;
         $('cta-body').textContent =
-          `Your file has ${r.numPages} pages. Unlock RedactVault Pro — $19 one-time lifetime (5 devices, unlimited pages, HKID/PII scanner, offline OCR) vs $29–$49/mo cloud subscriptions.`;
+          `Your file has ${r.numPages} pages. Unlock RedactVault Pro — $8 Early Bird one-time (reg. $19) (5 devices, unlimited pages, HKID/PII scanner, offline OCR) vs $29–$49/mo cloud subscriptions.`;
         $('cta-pro').className = 'btn btn-primary';
         $('cta-cws').className = 'btn btn-secondary';
       } else if (hasAnyLeak) {
