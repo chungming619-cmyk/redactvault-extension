@@ -35,11 +35,12 @@ function readPngIhdr(filePath) {
 }
 
 function toRgbPng(srcPath, dstPath, width, height) {
-  const py = `
+  try {
+    const py = `
 from PIL import Image, ImageOps
 img = Image.open(${JSON.stringify(srcPath)})
 if img.mode in ("RGBA", "LA", "P"):
-    bg = Image.new("RGB", img.size, (15, 30, 52))
+    bg = Image.new("RGB", img.size, (11, 13, 17))
     rgba = img.convert("RGBA")
     bg.paste(rgba, mask=rgba.split()[3])
     img = bg
@@ -49,7 +50,31 @@ if img.size != (${width}, ${height}):
     img = ImageOps.fit(img, (${width}, ${height}), method=Image.Resampling.LANCZOS)
 img.save(${JSON.stringify(dstPath)}, format="PNG", optimize=True)
 `;
-  execFileSync('python3', ['-c', py], { stdio: 'inherit' });
+    execFileSync('python3', ['-c', py], { stdio: 'pipe' });
+    return;
+  } catch {
+    // Fallback on macOS without Pillow: CoreGraphics via swift writes strict 24-bit RGB PNG (no alpha)
+    const swiftCode = `
+import Foundation
+import ImageIO
+import CoreGraphics
+let src = URL(fileURLWithPath: CommandLine.arguments[1])
+let dst = URL(fileURLWithPath: CommandLine.arguments[2])
+let w = Int(CommandLine.arguments[3])!
+let h = Int(CommandLine.arguments[4])!
+guard let srcImg = CGImageSourceCreateWithURL(src as CFURL, nil).flatMap({ CGImageSourceCreateImageAtIndex($0, 0, nil) }) else { exit(1) }
+let cs = CGColorSpaceCreateDeviceRGB()
+guard let ctx = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: 0, space: cs, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { exit(1) }
+ctx.setFillColor(red: 11/255, green: 13/255, blue: 17/255, alpha: 1)
+ctx.fill(CGRect(x: 0, y: 0, width: w, height: h))
+ctx.interpolationQuality = .high
+ctx.draw(srcImg, in: CGRect(x: 0, y: 0, width: w, height: h))
+guard let outImg = ctx.makeImage(), let dest = CGImageDestinationCreateWithURL(dst as CFURL, "public.png" as CFString, 1, nil) else { exit(1) }
+CGImageDestinationAddImage(dest, outImg, nil)
+guard CGImageDestinationFinalize(dest) else { exit(1) }
+`;
+    execFileSync('swift', ['-e', swiftCode, srcPath, dstPath, String(width), String(height)], { stdio: 'inherit' });
+  }
 }
 
 async function renderPromoTile() {
@@ -65,21 +90,20 @@ async function renderPromoTile() {
     height: 280px;
     overflow: hidden;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    background: linear-gradient(135deg, #0B1526 0%, #152C4A 52%, #1E3A5F 100%);
-    color: #F8FAFC;
+    background: #0B0D11;
+    color: #F5F6F8;
   }
   .canvas {
     position: relative;
     width: 440px;
     height: 280px;
-    padding: 24px 24px 18px;
+    overflow: hidden;
+    padding: 18px 22px 14px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    background-image:
-      linear-gradient(rgba(148, 163, 184, 0.06) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
-    background-size: 28px 28px;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+    background-size: 18px 18px;
   }
   .glow {
     position: absolute;
@@ -88,7 +112,7 @@ async function renderPromoTile() {
     width: 220px;
     height: 220px;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(16, 185, 129, 0.18) 0%, transparent 70%);
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.07) 0%, transparent 70%);
     pointer-events: none;
   }
   .main {
@@ -109,13 +133,14 @@ async function renderPromoTile() {
     gap: 5px;
     padding: 3px 9px;
     border-radius: 999px;
-    background: rgba(16, 185, 129, 0.16);
-    border: 1px solid rgba(16, 185, 129, 0.55);
-    color: #6EE7B7;
-    font-size: 9.5px;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    margin-bottom: 12px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #D1D5DB;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    margin-bottom: 8px;
   }
   .dot {
     width: 6px;
@@ -153,7 +178,7 @@ async function renderPromoTile() {
     display: flex;
     flex-wrap: wrap;
     gap: 5px;
-    margin-top: 12px;
+    margin-top: 9px;
   }
   .chip {
     font-size: 9.5px;
@@ -299,14 +324,19 @@ async function renderPromoTile() {
 </body>
 </html>`;
 
+  const chromePath =
+    process.env.CHROME_PATH ||
+    (fs.existsSync('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome')
+      ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+      : '/usr/bin/google-chrome');
   const browser = await chromium.launch({
-    executablePath: '/usr/bin/google-chrome',
+    executablePath: chromePath,
     args: ['--no-sandbox', '--headless=new', '--disable-gpu'],
   });
   try {
-    const page = await browser.newPage({ viewport: { width: 440, height: 280 }, deviceScaleFactor: 1 });
+    const page = await browser.newPage({ viewport: { width: 800, height: 600 }, deviceScaleFactor: 1 });
     await page.setContent(html, { waitUntil: 'load' });
-    await page.screenshot({ path: PROMO_RAW, type: 'png' });
+    await page.locator('.canvas').screenshot({ path: PROMO_RAW, type: 'png' });
   } finally {
     await browser.close();
   }

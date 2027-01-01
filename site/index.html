@@ -48,51 +48,51 @@
   <style>
     :root {
       color-scheme: light dark;
-      --bg: #F1F5F9;
+      --bg: #F5F5F3;
       --surface: #FFFFFF;
-      --subtle: #F8FAFC;
-      --ink: #0F172A;
-      --muted: #475569;
-      --subtle-ink: #64748B;
-      --border: #E2E8F0;
-      --border-strong: #CBD5E1;
-      --primary: #1E3A5F;
-      --primary-hover: #152C4A;
+      --subtle: #F9F9F7;
+      --ink: #111318;
+      --muted: #4A515E;
+      --subtle-ink: #767E8C;
+      --border: rgba(17, 19, 24, 0.09);
+      --border-strong: rgba(17, 19, 24, 0.18);
+      --primary: #111318;
+      --primary-hover: #242833;
       --primary-ink: #FFFFFF;
-      --green-bg: #D1FAE5;
-      --green-border: #10B981;
-      --green-ink: #065F46;
-      --amber-bg: #FEF3C7;
-      --amber-border: #F59E0B;
+      --green-bg: rgba(21, 128, 61, 0.07);
+      --green-border: rgba(21, 128, 61, 0.30);
+      --green-ink: #166534;
+      --amber-bg: rgba(180, 83, 9, 0.07);
+      --amber-border: rgba(180, 83, 9, 0.30);
       --amber-ink: #92400E;
-      --gold-bg: #FEF9C3;
-      --gold-border: #CA8A04;
-      --gold-ink: #854D0E;
-      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      --gold-bg: rgba(17, 19, 24, 0.05);
+      --gold-border: rgba(17, 19, 24, 0.18);
+      --gold-ink: #111318;
+      --shadow: 0 10px 28px rgba(17, 19, 24, 0.07);
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #0B1120;
-        --surface: #111827;
-        --subtle: #0F172A;
-        --ink: #F1F5F9;
-        --muted: #CBD5E1;
-        --subtle-ink: #94A3B8;
-        --border: #1E293B;
-        --border-strong: #334155;
-        --primary: #3B82F6;
-        --primary-hover: #2563EB;
-        --primary-ink: #FFFFFF;
-        --green-bg: rgba(16, 185, 129, 0.16);
-        --green-border: #059669;
-        --green-ink: #6EE7B7;
-        --amber-bg: rgba(245, 158, 11, 0.16);
-        --amber-border: #D97706;
-        --amber-ink: #FCD34D;
-        --gold-bg: rgba(234, 179, 8, 0.18);
-        --gold-border: #CA8A04;
-        --gold-ink: #FDE047;
-        --shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+        --bg: #0B0D11;
+        --surface: #12151C;
+        --subtle: #161A23;
+        --ink: #F3F4F6;
+        --muted: #A9B1BE;
+        --subtle-ink: #707887;
+        --border: rgba(255, 255, 255, 0.09);
+        --border-strong: rgba(255, 255, 255, 0.18);
+        --primary: #F5F6F8;
+        --primary-hover: #E2E5EB;
+        --primary-ink: #0B0D11;
+        --green-bg: rgba(22, 163, 74, 0.10);
+        --green-border: rgba(22, 163, 74, 0.32);
+        --green-ink: #4ADE80;
+        --amber-bg: rgba(217, 119, 6, 0.10);
+        --amber-border: rgba(217, 119, 6, 0.32);
+        --amber-ink: #FBBF24;
+        --gold-bg: rgba(255, 255, 255, 0.07);
+        --gold-border: rgba(255, 255, 255, 0.18);
+        --gold-ink: #F3F4F6;
+        --shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
       }
     }
     *, *::before, *::after {
@@ -168,28 +168,31 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 6px 14px;
+      padding: 5px 13px;
       border-radius: 999px;
-      background: var(--green-bg);
-      border: 1px solid var(--green-border);
-      color: var(--green-ink);
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.03em;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
     }
     .dot {
-      width: 8px;
-      height: 8px;
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
-      background: #10B981;
+      background: #16A34A;
     }
     h1 {
-      margin: 20px auto 14px;
+      margin: 22px auto 14px;
       max-width: 760px;
-      font-size: clamp(30px, 5vw, 44px);
-      line-height: 1.12;
-      letter-spacing: -0.03em;
+      font-family: "Iowan Old Style", "New York", Georgia, serif;
+      font-weight: 500;
+      font-size: clamp(32px, 5vw, 48px);
+      line-height: 1.1;
+      letter-spacing: -0.025em;
     }
     .hero-sub {
       margin: 0 auto 28px;
@@ -208,14 +211,15 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 12px 22px;
-      border-radius: 8px;
-      font-size: 15px;
-      font-weight: 700;
+      padding: 12px 24px;
+      border-radius: 999px;
+      font-size: 14.5px;
+      font-weight: 600;
       text-decoration: none;
       border: 1px solid transparent;
-      transition: background 0.14s ease, border-color 0.14s ease;
+      transition: background 0.14s ease, border-color 0.14s ease, transform 0.12s cubic-bezier(0.22, 1, 0.36, 1);
     }
+    .btn:active { transform: scale(0.97); }
     .btn-primary {
       background: var(--primary);
       color: var(--primary-ink);

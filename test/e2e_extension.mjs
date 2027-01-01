@@ -137,7 +137,12 @@ async function main() {
   fs.mkdirSync(userDataDir, { recursive: true });
   const port = await getFreePort();
 
-  const chromeProc = spawn('/usr/bin/google-chrome', [
+  const chromePath =
+    process.env.CHROME_PATH ||
+    (fs.existsSync('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome')
+      ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+      : '/usr/bin/google-chrome');
+  const chromeProc = spawn(chromePath, [
     '--headless=new',
     '--no-sandbox',
     '--disable-setuid-sandbox',
